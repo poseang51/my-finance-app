@@ -247,6 +247,23 @@ export const en = {
     forgotText:
       'The PIN cannot be recovered. The only way is to clear this site’s data in the browser settings (this deletes ALL data on this device), then restore from your encrypted backup.',
   },
+  dataSettings: {
+    reminderTitle: 'Backup reminder',
+    reminderHint: 'Remind me when my last backup is older than:',
+    off: 'Off',
+    days: '{n} days',
+    bannerNever: 'You have not made a backup yet. If this browser data is lost, your records are lost too.',
+    bannerOld: 'Your last backup was {n} days ago.',
+    bannerAction: 'Back up now',
+    dangerTitle: 'Delete all data',
+    dangerSubtitle: 'Start again with an empty app',
+    dangerText:
+      'This deletes ALL accounts, transactions, budgets, savings goals, settings and the PIN on this device. It cannot be undone. Make a backup first if you may need this data.',
+    typeToConfirm: 'Type {word} to confirm',
+    confirmWord: 'DELETE',
+    deleteButton: 'Delete all data on this device',
+    deleteConfirm: 'Last check: delete ALL data on this device now?',
+  },
   csv: {
     exportCsv: 'Export CSV',
     print: 'Print',

@@ -180,6 +180,28 @@ export async function decryptBackup(file: BackupFile, password: string): Promise
   return payload
 }
 
+// ---------- reminder ----------
+
+// Should we remind you to make a backup?
+// Only when there is something worth saving (at least one transaction).
+export async function backupReminderStatus(now: number): Promise<{ show: boolean; days: number | null }> {
+  const reminderDays = (await db.settings.get('backupReminderDays'))?.value
+  const limit = typeof reminderDays === 'number' ? reminderDays : 7
+  if (limit <= 0 || (await db.transactions.count()) === 0) return { show: false, days: null }
+  const last = (await db.app_metadata.get('lastBackupAt'))?.value
+  if (!last) return { show: true, days: null }
+  const days = Math.floor((now - Date.parse(last)) / 86_400_000)
+  return { show: days >= limit, days }
+}
+
+// ---------- delete everything ----------
+
+// Delete the whole database on this device. When the app starts again it creates
+// a new empty database with the default accounts and categories.
+export async function wipeAllData(): Promise<void> {
+  await db.delete()
+}
+
 // ---------- restore ----------
 
 export function countRecords(payload: BackupPayload): Record<BackupTable, number> {

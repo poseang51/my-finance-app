@@ -103,6 +103,8 @@ export type AppSettings = {
   pinLock: PinLockRecord | null
   // Lock the app after this many minutes without use. 0 = never.
   autoLockMinutes: number
+  // Show a reminder when the last backup is older than this many days. 0 = off.
+  backupReminderDays: number
 }
 
 export type PinLockRecord = {
@@ -116,6 +118,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   exchangeRateKhrPerUsd: null,
   pinLock: null,
   autoLockMinutes: 5,
+  backupReminderDays: 7,
 }
 
 const SEEDED_KEY = 'defaultsSeededAt'
