@@ -1,9 +1,8 @@
 import { Wallet, WifiOff } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
+import { APP_VERSION } from '../../appInfo'
 import { navItems } from './navItems'
-
-const APP_VERSION = '1.0.0'
 
 // Left sidebar, visible on large screens (lg = 1024px and wider).
 export function Sidebar() {

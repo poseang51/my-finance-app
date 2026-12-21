@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { DatabaseBackup } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link as RouterLink, useLocation } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 import { backupReminderStatus } from '../../services/backupService'
@@ -9,7 +9,20 @@ import { backupReminderStatus } from '../../services/backupService'
 export function BackupReminder() {
   const { t } = useLanguage()
   const { pathname } = useLocation()
-  const [now] = useState(() => Date.now())
+  // "now" is refreshed when the app comes back to the screen and every hour,
+  // so the number of days stays right even if the app stays open for days.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') setNow(Date.now())
+    }
+    document.addEventListener('visibilitychange', refresh)
+    const timer = setInterval(refresh, 60 * 60 * 1000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      clearInterval(timer)
+    }
+  }, [])
   const status = useLiveQuery(() => backupReminderStatus(now), [now])
 
   if (!status?.show || pathname === '/backup') return null

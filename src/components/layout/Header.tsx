@@ -31,7 +31,7 @@ export function Header() {
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {/* Small logo, only on screens without the sidebar */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy text-white lg:hidden">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white lg:hidden">
             <Wallet className="h-5 w-5" />
           </div>
           <h1 className="truncate text-lg font-semibold">{title}</h1>

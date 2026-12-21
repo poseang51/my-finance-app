@@ -55,6 +55,36 @@ type SummaryCard = {
   amount: number
   icon: LucideIcon
   iconClass: string
+  // Optional comparison with the period before. goodWhenUp: income up = good, expense up = bad.
+  compare?: { previous: number; goodWhenUp: boolean }
+}
+
+// "+12% vs last month" line under a summary card.
+function CompareLine({
+  amount,
+  compare,
+  currency,
+  label,
+}: {
+  amount: number
+  compare: { previous: number; goodWhenUp: boolean }
+  currency: Currency
+  label: string
+}) {
+  const { previous, goodWhenUp } = compare
+  const diff = amount - previous
+  const percent = previous !== 0 ? Math.round((diff / Math.abs(previous)) * 100) : null
+  const good = diff === 0 ? null : diff > 0 === goodWhenUp
+  const color = good === null ? 'text-slate-500' : good ? 'text-success' : 'text-red-600'
+  const arrow = diff > 0 ? '▲' : diff < 0 ? '▼' : '='
+  return (
+    <p className="mt-1 truncate text-xs text-slate-500">
+      <span className={`font-semibold ${color}`}>
+        {arrow} {percent !== null ? `${Math.abs(percent)}%` : formatMoney(Math.abs(diff), currency)}
+      </span>{' '}
+      {label.replace('{amount}', formatMoney(previous, currency))}
+    </p>
+  )
 }
 
 export function DashboardPage() {
@@ -90,6 +120,15 @@ export function DashboardPage() {
     [transactions, currency, range],
   )
   const balance = totalBalance(accounts, balances, currency)
+
+  // The same totals for the period before (yesterday, last month or last year), to compare.
+  const previousTotals = useMemo(() => {
+    const y = today.getFullYear()
+    const m = today.getMonth()
+    const before =
+      period === 'day' ? new Date(y, m, today.getDate() - 1) : period === 'month' ? new Date(y, m - 1, 1) : new Date(y - 1, 0, 1)
+    return sumIncomeExpense(transactions, currency, getPeriodRange(period, before))
+  }, [transactions, currency, period, today])
 
   // Combined total of ALL accounts in the selected currency.
   // Only possible with an exchange rate that YOU saved in Settings (never guessed).
@@ -134,6 +173,7 @@ export function DashboardPage() {
       amount: totals.income,
       icon: ArrowUpRight,
       iconClass: 'bg-success/10 text-success',
+      compare: { previous: previousTotals.income, goodWhenUp: true },
     },
     {
       title: t.summary.totalExpenses,
@@ -141,6 +181,7 @@ export function DashboardPage() {
       amount: totals.expense,
       icon: ArrowDownRight,
       iconClass: 'bg-red-500/10 text-red-600',
+      compare: { previous: previousTotals.expense, goodWhenUp: false },
     },
     {
       title: t.summary.netSavings,
@@ -148,6 +189,7 @@ export function DashboardPage() {
       amount: totals.income - totals.expense, // Net Savings = Income - Expenses
       icon: PiggyBank,
       iconClass: 'bg-warning/15 text-amber-600',
+      compare: { previous: previousTotals.income - previousTotals.expense, goodWhenUp: true },
     },
   ]
 
@@ -224,6 +266,14 @@ export function DashboardPage() {
               <p className="mt-4 truncate text-2xl font-bold tabular-nums">
                 {formatMoney(card.amount, currency)}
               </p>
+              {card.compare && (
+                <CompareLine
+                  amount={card.amount}
+                  compare={card.compare}
+                  currency={currency}
+                  label={t.dashboard.compareTo[period]}
+                />
+              )}
             </article>
           )
         })}

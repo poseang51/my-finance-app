@@ -1,3 +1,4 @@
+import { AppInfoCard } from '../../components/settings/AppInfoCard'
 import { PinSettingsCard } from '../../components/security/PinSettingsCard'
 import { CurrencySettingsCard } from '../../components/settings/CurrencySettingsCard'
 import { BackupReminderCard, DeleteAllDataCard } from '../../components/settings/DataSettingsCards'
@@ -8,6 +9,7 @@ export function SettingsPage() {
       <CurrencySettingsCard />
       <PinSettingsCard />
       <BackupReminderCard />
+      <AppInfoCard />
       <DeleteAllDataCard />
     </div>
   )

@@ -90,6 +90,11 @@ export const km: Translations = {
     combinedTitle: 'គណនីទាំងអស់រួមគ្នា (USD + KHR)',
     combinedRate: 'អត្រា {rate} = $1',
     setRate: 'កំណត់អត្រាប្ដូរប្រាក់',
+    compareTo: {
+      day: 'ធៀបនឹងម្សិលមិញ ({amount})',
+      month: 'ធៀបនឹងខែមុន ({amount})',
+      year: 'ធៀបនឹងឆ្នាំមុន ({amount})',
+    },
     overview: 'ទិដ្ឋភាពហិរញ្ញវត្ថុ',
     periodLabel: 'រយៈពេល',
     currencyLabel: 'រូបិយប័ណ្ណ',
@@ -293,6 +298,14 @@ export const km: Translations = {
     add: 'បន្ថែម',
     skip: 'រំលង',
     manage: 'គ្រប់គ្រង',
+  },
+  appInfo: {
+    title: 'អំពីកម្មវិធីនេះ',
+    version: 'កំណែ',
+    database: 'មូលដ្ឋានទិន្នន័យ',
+    storage: 'ទំហំដែលប្រើលើឧបករណ៍នេះ',
+    unknown: 'មិនអាចដឹងបាន',
+    privacy: 'ទិន្នន័យទាំងអស់របស់អ្នកនៅក្នុង browser នៃឧបករណ៍នេះតែប៉ុណ្ណោះ។ គ្មានអ្វីត្រូវបានផ្ញើទៅ server ណាមួយទេ។ វាមិនត្រូវបានអ៊ិនគ្រីបលើឧបករណ៍ទេ ដូច្នេះសូមចាក់សោឧបករណ៍ និងធ្វើ backup ជាប្រចាំ។',
   },
   currencySettings: {
     title: 'រូបិយប័ណ្ណ និងអត្រាប្ដូរប្រាក់',

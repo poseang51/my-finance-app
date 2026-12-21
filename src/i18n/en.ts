@@ -75,6 +75,11 @@ export const en = {
     combinedTitle: 'All accounts together (USD + KHR)',
     combinedRate: 'rate {rate} = $1',
     setRate: 'Set exchange rate',
+    compareTo: {
+      day: 'vs yesterday ({amount})',
+      month: 'vs last month ({amount})',
+      year: 'vs last year ({amount})',
+    },
     overview: 'Financial Overview',
     periodLabel: 'Period',
     currencyLabel: 'Currency',
@@ -278,6 +283,14 @@ export const en = {
     add: 'Add',
     skip: 'Skip',
     manage: 'Manage',
+  },
+  appInfo: {
+    title: 'About this app',
+    version: 'Version',
+    database: 'database',
+    storage: 'Space used on this device',
+    unknown: 'Not available',
+    privacy: 'All your data stays in this browser on this device. Nothing is sent to any server. It is not encrypted on the device, so keep your device locked and make backups.',
   },
   currencySettings: {
     title: 'Currency and exchange rate',
