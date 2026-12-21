@@ -160,9 +160,45 @@ export async function decryptBackup(file: BackupFile, password: string): Promise
     // AES-GCM fails both for a wrong password and for a damaged file.
     throw new FinanceError('BACKUP_WRONG_PASSWORD')
   }
-  const payload = JSON.parse(new TextDecoder().decode(plain)) as BackupPayload
+  let payload: BackupPayload
+  try {
+    payload = JSON.parse(new TextDecoder().decode(plain)) as BackupPayload
+  } catch {
+    throw new FinanceError('BACKUP_INVALID')
+  }
   if (!payload?.tables || BACKUP_TABLES.some((name) => !Array.isArray(payload.tables[name]))) {
     throw new FinanceError('BACKUP_INVALID')
   }
+  // Every record must have its primary key ("id", or "key" for settings and app_metadata).
+  for (const name of BACKUP_TABLES) {
+    const keyField = name === 'settings' || name === 'app_metadata' ? 'key' : 'id'
+    const ok = payload.tables[name].every(
+      (row) => typeof row === 'object' && row !== null && typeof (row as Record<string, unknown>)[keyField] === 'string',
+    )
+    if (!ok) throw new FinanceError('BACKUP_INVALID')
+  }
   return payload
+}
+
+// ---------- restore ----------
+
+export function countRecords(payload: BackupPayload): Record<BackupTable, number> {
+  return Object.fromEntries(BACKUP_TABLES.map((name) => [name, payload.tables[name].length])) as Record<
+    BackupTable,
+    number
+  >
+}
+
+// Replace ALL data on this device with the data from the backup.
+// It runs in one database transaction: if anything fails, nothing is changed.
+export async function restoreFromPayload(payload: BackupPayload): Promise<void> {
+  await db.transaction('rw', BACKUP_TABLES.map((name) => db.table(name)), async () => {
+    for (const name of BACKUP_TABLES) {
+      const table = db.table(name)
+      await table.clear()
+      await table.bulkAdd(payload.tables[name])
+    }
+    // Record the restore, and keep the restored "last backup" time.
+    await db.app_metadata.put({ key: 'lastRestoreAt', value: new Date().toISOString() })
+  })
 }

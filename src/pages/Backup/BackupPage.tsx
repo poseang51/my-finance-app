@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CircleCheck, Download, Eye, EyeOff, LockKeyhole, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { RestoreCard } from '../../components/backup/RestoreCard'
 import { SectionCard } from '../../components/common/SectionCard'
 import { db } from '../../database/db'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -140,6 +141,8 @@ export function BackupPage() {
           </button>
         </form>
       </SectionCard>
+
+      <RestoreCard formatDateTime={formatDateTime} />
 
       <SectionCard title={t.backup.howItWorks}>
         <div className="flex gap-3 text-sm text-slate-600">
