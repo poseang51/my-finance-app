@@ -27,7 +27,7 @@ export function Header() {
     : (otherTitles.find(([pattern]) => pattern.test(pathname))?.[1] ?? t.app.name)
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur print:static print:border-0">
+    <header className="sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] border-slate-200 bg-white/90 backdrop-blur print:static print:border-0">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {/* Small logo, only on screens without the sidebar */}
