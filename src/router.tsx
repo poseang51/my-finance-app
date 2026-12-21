@@ -3,6 +3,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { allPages } from './components/layout/navItems'
 import { AccountFormPage } from './pages/Accounts/AccountFormPage'
 import { AccountsPage } from './pages/Accounts/AccountsPage'
+import { BudgetsPage } from './pages/Budgets/BudgetsPage'
 import { CategoriesPage } from './pages/Categories/CategoriesPage'
 import { CategoryFormPage } from './pages/Categories/CategoryFormPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -19,6 +20,7 @@ import { TransferPage } from './pages/Transfer/TransferPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/budgets', element: <BudgetsPage /> },
   { path: '/categories', element: <CategoriesPage /> },
   { path: '/categories/new', element: <CategoryFormPage /> },
   { path: '/categories/:id/edit', element: <CategoryFormPage /> },

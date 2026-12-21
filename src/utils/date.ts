@@ -1,5 +1,5 @@
 import type { Language, Translations } from '../i18n'
-import type { ISODate } from '../types/database'
+import type { ISODate, YearMonth } from '../types/database'
 import type { Period } from '../types/finance'
 
 const pad2 = (value: number) => String(value).padStart(2, '0')
@@ -68,4 +68,33 @@ export function formatFullDate(date: Date, language: Language, t: Translations):
     return `ថ្ងៃ${weekday} ទី${toKhmerDigits(day)} ខែ${month} ឆ្នាំ${toKhmerDigits(year)}`
   }
   return `${weekday}, ${month} ${day}, ${year}`
+}
+
+// ---------- months ("YYYY-MM") ----------
+
+// 2026-12-21 -> "2026-12"
+export function toYearMonth(date: Date): YearMonth {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`
+}
+
+// "2026-12" + 1 -> "2027-01"
+export function shiftMonth(month: YearMonth, delta: number): YearMonth {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return toYearMonth(new Date(year, monthNumber - 1 + delta, 1))
+}
+
+// "2026-12" -> 2026-12-01 .. 2026-12-31
+export function monthRange(month: YearMonth): DateRange {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return {
+    start: `${month}-01`,
+    end: toISODate(new Date(year, monthNumber, 0)),
+  }
+}
+
+// "2026-12" -> km: ធ្នូ ២០២៦ / en: December 2026
+export function formatMonth(month: YearMonth, language: Language, t: Translations): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const name = t.date.months[monthNumber - 1]
+  return language === 'km' ? `${name} ${toKhmerDigits(year)}` : `${name} ${year}`
 }
