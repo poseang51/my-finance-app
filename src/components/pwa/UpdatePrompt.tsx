@@ -12,7 +12,21 @@ export function UpdatePrompt() {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW()
+  } = useRegisterSW({
+    // The browser checks for a new version only when the app is opened fresh.
+    // An installed app on iPhone/iPad is often just "woken up" from the background,
+    // so we also check each time the app comes back to the screen, and every hour.
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return
+      const check = () => {
+        if (navigator.onLine) void registration.update().catch(() => {})
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check()
+      })
+      setInterval(check, 60 * 60 * 1000)
+    },
+  })
 
   if (!offlineReady && !needRefresh) return null
 
