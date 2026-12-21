@@ -13,27 +13,24 @@ import {
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { IncomeExpenseChart, type IncomeExpensePoint } from '../../components/charts/IncomeExpenseChart'
+import { CategoryIcon } from '../../components/common/CategoryIcon'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
+import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  calculateBalances,
+  expensesByCategory,
+  monthlyIncomeExpense,
+  sumIncomeExpense,
+  totalBalance,
+} from '../../services/balanceService'
+import { sortNewestFirst } from '../../services/transactionService'
+import type { Category } from '../../types/database'
 import { CURRENCIES, PERIODS, type Currency, type Period } from '../../types/finance'
-import { formatFullDate } from '../../utils/date'
+import { formatFullDate, formatShortDate, getPeriodRange } from '../../utils/date'
 import { formatMoney } from '../../utils/money'
-
-// ---------- Data (real values come from the Dexie database in Phase 4) ----------
-
-type CurrencyTotals = {
-  balance: number // minor units
-  income: number // minor units, for the selected period
-  expense: number // minor units, for the selected period
-}
-
-// Every value is 0 until we connect the database. USD and KHR stay separate.
-const EMPTY_TOTALS: Record<Currency, CurrencyTotals> = {
-  USD: { balance: 0, income: 0, expense: 0 },
-  KHR: { balance: 0, income: 0, expense: 0 },
-}
 
 // ---------- Styles shared by the small link buttons ----------
 
@@ -41,6 +38,9 @@ const primaryLinkClass =
   'rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700'
 const secondaryLinkClass =
   'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary'
+
+const RECENT_COUNT = 5
+const TOP_CATEGORY_COUNT = 5
 
 type SummaryCard = {
   title: string
@@ -60,25 +60,50 @@ export function DashboardPage() {
   const year = today.getFullYear()
   const todayLabel = formatFullDate(today, language, t)
 
-  // 12 months of the current year, all 0 for now.
-  const chartData = useMemo<IncomeExpensePoint[]>(
-    () =>
-      t.date.monthsShort.map((label) => ({
-        label,
-        income: 0,
-        expense: 0,
-      })),
-    [t],
-  )
+  // Live data from the database (undefined while loading).
+  const data = useFinanceData()
+  const accounts = useMemo(() => data?.accounts ?? [], [data])
+  const categories = useMemo(() => data?.categories ?? [], [data])
+  const transactions = useMemo(() => data?.transactions ?? [], [data])
 
-  const totals = EMPTY_TOTALS[currency]
+  // ---------- Calculations (USD and KHR are always kept separate) ----------
+
+  const balances = useMemo(() => calculateBalances(accounts, transactions), [accounts, transactions])
+  const range = useMemo(() => getPeriodRange(period, today), [period, today])
+  const totals = useMemo(
+    () => sumIncomeExpense(transactions, currency, range),
+    [transactions, currency, range],
+  )
+  const balance = totalBalance(accounts, balances, currency)
+
+  const chartData = useMemo<IncomeExpensePoint[]>(() => {
+    const months = monthlyIncomeExpense(transactions, currency, year)
+    return months.map((month, index) => ({ label: t.date.monthsShort[index], ...month }))
+  }, [transactions, currency, year, t])
+
+  const categoryById = useMemo(
+    () => new Map<string, Category>(categories.map((category) => [category.id, category])),
+    [categories],
+  )
+  const accountById = useMemo(() => new Map(accounts.map((account) => [account.id, account])), [accounts])
+  const categoryName = (category: Category) => (language === 'km' ? category.nameKm : category.nameEn)
+
+  const topCategories = useMemo(
+    () => expensesByCategory(transactions, currency, range).slice(0, TOP_CATEGORY_COUNT),
+    [transactions, currency, range],
+  )
+  const topCategoryMax = topCategories[0]?.amount ?? 0
+
+  const recent = useMemo(() => sortNewestFirst(transactions).slice(0, RECENT_COUNT), [transactions])
+  const activeAccounts = accounts.filter((account) => account.status === 'active')
+
   const periodLabel = t.dashboard.periods[period]
 
   const summaryCards: SummaryCard[] = [
     {
       title: t.summary.totalBalance,
       subtitle: t.dashboard.allAccounts,
-      amount: totals.balance,
+      amount: balance,
       icon: Landmark,
       iconClass: 'bg-primary/10 text-primary',
     },
@@ -173,7 +198,36 @@ export function DashboardPage() {
         </SectionCard>
 
         <SectionCard title={t.dashboard.expenseByCategory} subtitle={`${periodLabel} · ${currency}`}>
-          <EmptyState icon={ChartPie} message={t.dashboard.noExpenses} />
+          {topCategories.length === 0 ? (
+            <EmptyState icon={ChartPie} message={t.dashboard.noExpenses} />
+          ) : (
+            <ul className="space-y-4">
+              {topCategories.map((item) => {
+                const category = categoryById.get(item.categoryId)
+                if (!category) return null
+                const percent = topCategoryMax > 0 ? (item.amount / topCategoryMax) * 100 : 0
+                return (
+                  <li key={item.categoryId} className="flex items-center gap-3">
+                    <CategoryIcon icon={category.icon} color={category.color} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex justify-between gap-2 text-sm">
+                        <span className="truncate">{categoryName(category)}</span>
+                        <span className="shrink-0 font-medium tabular-nums">
+                          {formatMoney(item.amount, currency)}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
+                        <div
+                          className="h-1.5 rounded-full"
+                          style={{ width: `${percent}%`, backgroundColor: category.color }}
+                        />
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </SectionCard>
       </div>
 
@@ -192,26 +246,94 @@ export function DashboardPage() {
             </RouterLink>
           }
         >
-          <EmptyState icon={ReceiptText} message={t.dashboard.noTransactions}>
-            <RouterLink to="/income/new" className={primaryLinkClass}>
-              {t.nav.addIncome}
-            </RouterLink>
-            <RouterLink to="/expense/new" className={secondaryLinkClass}>
-              {t.nav.addExpense}
-            </RouterLink>
-          </EmptyState>
+          {recent.length === 0 ? (
+            <EmptyState icon={ReceiptText} message={t.dashboard.noTransactions}>
+              <RouterLink to="/income/new" className={primaryLinkClass}>
+                {t.nav.addIncome}
+              </RouterLink>
+              <RouterLink to="/expense/new" className={secondaryLinkClass}>
+                {t.nav.addExpense}
+              </RouterLink>
+            </EmptyState>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {recent.map((item) => {
+                const category = item.categoryId ? categoryById.get(item.categoryId) : undefined
+                const account = accountById.get(item.accountId)
+                const destination = item.destinationAccountId
+                  ? accountById.get(item.destinationAccountId)
+                  : undefined
+
+                const title =
+                  item.type === 'transfer'
+                    ? t.nav.transfer
+                    : category
+                      ? categoryName(category)
+                      : '—'
+                const accountText =
+                  item.type === 'transfer'
+                    ? `${account?.name ?? '—'} → ${destination?.name ?? '—'}`
+                    : (account?.name ?? '—')
+                const sign = item.type === 'income' ? '+' : item.type === 'expense' ? '−' : ''
+                const amountClass =
+                  item.type === 'income'
+                    ? 'text-success'
+                    : item.type === 'expense'
+                      ? 'text-red-600'
+                      : 'text-slate-700'
+
+                return (
+                  <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <CategoryIcon
+                      icon={item.type === 'transfer' ? 'ArrowLeftRight' : (category?.icon ?? '')}
+                      color={item.type === 'transfer' ? '#2563eb' : (category?.color ?? '#64748b')}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{title}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {accountText} · {formatShortDate(item.transactionDate, language, t)}
+                        {item.note && ` · ${item.note}`}
+                      </p>
+                    </div>
+                    <p className={`shrink-0 text-sm font-semibold tabular-nums ${amountClass}`}>
+                      {sign}
+                      {formatMoney(item.amountMinor, item.currency)}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </SectionCard>
 
         <SectionCard title={t.dashboard.accountBalances}>
-          <EmptyState icon={Wallet} message={t.dashboard.noAccounts}>
-            <RouterLink to="/accounts" className={secondaryLinkClass}>
-              {t.dashboard.manageAccounts}
-            </RouterLink>
-          </EmptyState>
+          {activeAccounts.length === 0 ? (
+            <EmptyState icon={Wallet} message={t.dashboard.noAccounts}>
+              <RouterLink to="/accounts" className={secondaryLinkClass}>
+                {t.dashboard.manageAccounts}
+              </RouterLink>
+            </EmptyState>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {activeAccounts.map((account) => (
+                <li key={account.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{account.name}</p>
+                    <p className="text-xs text-slate-500">
+                      {t.accountTypes[account.type]} · {account.currency}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-semibold tabular-nums">
+                    {formatMoney(balances.get(account.id) ?? 0, account.currency)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </SectionCard>
       </div>
 
-      {/* Budgets and savings */}
+      {/* Budgets and savings (Phase 6) */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard title={t.dashboard.budgetOverview} subtitle={t.dashboard.periods.month}>
           <EmptyState icon={Target} message={t.dashboard.noBudgets}>

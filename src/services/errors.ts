@@ -1,0 +1,46 @@
+// An error with a short code. The pages (Phase 5) turn each code into a
+// Khmer or English message for the user.
+export type FinanceErrorCode =
+  | 'INVALID_AMOUNT'
+  | 'INVALID_DATE'
+  | 'INVALID_NAME'
+  | 'INVALID_EXCHANGE_RATE'
+  | 'ACCOUNT_NOT_FOUND'
+  | 'ACCOUNT_ARCHIVED'
+  | 'ACCOUNT_HAS_TRANSACTIONS'
+  | 'CATEGORY_NOT_FOUND'
+  | 'CATEGORY_TYPE_MISMATCH'
+  | 'SAME_ACCOUNT_TRANSFER'
+  | 'TRANSACTION_NOT_FOUND'
+
+export class FinanceError extends Error {
+  readonly code: FinanceErrorCode
+
+  constructor(code: FinanceErrorCode, message?: string) {
+    super(message ?? code)
+    this.name = 'FinanceError'
+    this.code = code
+  }
+}
+
+// Money in minor units must be a whole number (no 12.5 cents).
+export function assertWholeNumber(value: number): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new FinanceError('INVALID_AMOUNT', `Amount must be a whole number of minor units: ${value}`)
+  }
+}
+
+// Transaction amounts must be whole and greater than 0.
+export function assertPositiveAmount(value: number): void {
+  assertWholeNumber(value)
+  if (value <= 0) {
+    throw new FinanceError('INVALID_AMOUNT', `Amount must be greater than 0: ${value}`)
+  }
+}
+
+// Dates are stored as "YYYY-MM-DD".
+export function assertISODate(value: string): void {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+    throw new FinanceError('INVALID_DATE', `Date must look like 2026-12-21: ${value}`)
+  }
+}

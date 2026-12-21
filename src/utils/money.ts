@@ -25,12 +25,29 @@ export function formatUsd(cents: number): string {
 }
 
 export function formatKhr(riel: number): string {
-  return `៛${khrFormatter.format(riel)}`
+  // Put the minus sign before the symbol: -៛8,000 (like -$8.00)
+  const sign = riel < 0 ? '-' : ''
+  return `${sign}៛${khrFormatter.format(Math.abs(riel))}`
 }
 
 // Format an amount in minor units for the given currency.
 export function formatMoney(amountMinor: number, currency: Currency): string {
   return currency === 'USD' ? formatUsd(amountMinor) : formatKhr(amountMinor)
+}
+
+// Convert between USD and KHR with a rate that the USER typed (riel per 1 dollar).
+// The app never uses a rate by itself. The result is rounded to a whole minor unit.
+//   USD -> KHR: 1000 cents ($10) at 4100 = 41000 riel
+//   KHR -> USD: 41000 riel at 4100 = 1000 cents ($10)
+export function convertWithRate(
+  amountMinor: number,
+  from: Currency,
+  to: Currency,
+  khrPerUsd: number,
+): number {
+  if (from === to) return amountMinor
+  if (from === 'USD') return Math.round((amountMinor * khrPerUsd) / 100)
+  return Math.round((amountMinor * 100) / khrPerUsd)
 }
 
 // Short format for chart axes, e.g. $1.2K or ៛40K.

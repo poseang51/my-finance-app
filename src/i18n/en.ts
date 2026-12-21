@@ -64,6 +64,12 @@ export const en = {
     ],
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   },
+  accountTypes: {
+    cash: 'Cash',
+    bank: 'Bank',
+    ewallet: 'E-Wallet',
+    other: 'Other',
+  },
   dashboard: {
     overview: 'Financial Overview',
     periodLabel: 'Period',

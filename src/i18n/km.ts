@@ -79,6 +79,12 @@ export const km: Translations = {
       'ធ្នូ',
     ],
   },
+  accountTypes: {
+    cash: 'សាច់ប្រាក់',
+    bank: 'ធនាគារ',
+    ewallet: 'កាបូបអេឡិចត្រូនិក',
+    other: 'ផ្សេងៗ',
+  },
   dashboard: {
     overview: 'ទិដ្ឋភាពហិរញ្ញវត្ថុ',
     periodLabel: 'រយៈពេល',

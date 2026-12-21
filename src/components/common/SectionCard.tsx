@@ -12,7 +12,7 @@ type SectionCardProps = {
 export function SectionCard({ title, subtitle, action, className = '', children }: SectionCardProps) {
   return (
     <section
-      className={`flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}
+      className={`flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
