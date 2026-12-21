@@ -23,4 +23,10 @@ export const SCHEMA_V1 = {
   app_metadata: 'key',
 }
 
-export const CURRENT_SCHEMA_VERSION = 1
+// Version 2 (Dec 2026): new table for repeating (monthly) income and expenses.
+export const SCHEMA_V2 = {
+  ...SCHEMA_V1,
+  recurring: 'id, active',
+}
+
+export const CURRENT_SCHEMA_VERSION = 2

@@ -4,6 +4,7 @@ import type {
   AppMetadataRecord,
   Budget,
   Category,
+  RecurringRule,
   SavingsContribution,
   SavingsGoal,
   SettingRecord,
@@ -22,6 +23,7 @@ export type MyFinanceDB = Dexie & {
   savings_contributions: EntityTable<SavingsContribution, 'id'>
   settings: EntityTable<SettingRecord, 'key'>
   app_metadata: EntityTable<AppMetadataRecord, 'key'>
+  recurring: EntityTable<RecurringRule, 'id'>
 }
 
 // One shared database object for the whole app.

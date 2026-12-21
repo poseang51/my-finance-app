@@ -24,6 +24,7 @@ export type FinanceErrorCode =
   | 'PIN_INVALID'
   | 'PIN_MISMATCH'
   | 'PIN_WRONG'
+  | 'RECURRING_NOT_FOUND'
 
 export class FinanceError extends Error {
   readonly code: FinanceErrorCode

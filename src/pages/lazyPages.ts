@@ -24,6 +24,7 @@ export const CategoriesPage = lazy(() =>
 export const CategoryFormPage = lazy(() =>
   import('./Categories/CategoryFormPage').then((m) => ({ default: m.CategoryFormPage })),
 )
+export const RecurringPage = lazy(() => import('./Recurring/RecurringPage').then((m) => ({ default: m.RecurringPage })))
 export const BudgetsPage = lazy(() => import('./Budgets/BudgetsPage').then((m) => ({ default: m.BudgetsPage })))
 export const SavingsPage = lazy(() => import('./Savings/SavingsPage').then((m) => ({ default: m.SavingsPage })))
 export const GoalFormPage = lazy(() => import('./Savings/GoalFormPage').then((m) => ({ default: m.GoalFormPage })))

@@ -14,6 +14,7 @@ import {
   EditTransactionPage,
   GoalDetailPage,
   GoalFormPage,
+  RecurringPage,
   ReportsPage,
   SavingsPage,
   SettingsPage,
@@ -29,6 +30,7 @@ import {
 // Pages that are already built.
 const builtPages = [
   { path: '/settings', element: <SettingsPage /> },
+  { path: '/recurring', element: <RecurringPage /> },
   { path: '/backup', element: <BackupPage /> },
   { path: '/reports', element: <ReportsPage /> },
   { path: '/savings', element: <SavingsPage /> },

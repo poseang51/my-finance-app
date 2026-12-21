@@ -10,6 +10,7 @@ import {
   deleteTransaction,
   updateIncomeOrExpense,
 } from '../../services/transactionService'
+import { createWithRepeat } from '../../services/recurringService'
 import type { CategoryType, Transaction } from '../../types/database'
 import { toISODate } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
@@ -41,6 +42,7 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
   const [pickedCategoryId, setPickedCategoryId] = useState(transaction?.categoryId ?? '')
   const [date, setDate] = useState(() => transaction?.transactionDate ?? toISODate(new Date()))
   const [note, setNote] = useState(transaction?.note ?? '')
+  const [repeat, setRepeat] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -98,6 +100,9 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
       if (transaction) {
         await updateIncomeOrExpense(transaction.id, input)
         navigate('/transactions')
+      } else if (repeat) {
+        await createWithRepeat(input) // also saves a monthly reminder
+        navigate('/')
       } else {
         await createIncomeOrExpense(input)
         navigate('/')
@@ -245,6 +250,23 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
               />
             </div>
           </div>
+
+          {/* Repeat every month (only when adding) */}
+          {!isEdit && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
+              <input
+                id="repeat"
+                type="checkbox"
+                checked={repeat}
+                onChange={(event) => setRepeat(event.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+              />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{t.transactionForm.repeat}</span>
+                <span className="block text-xs text-slate-500">{t.transactionForm.repeatHint}</span>
+              </span>
+            </label>
+          )}
 
           {error && (
             <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">

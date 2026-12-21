@@ -75,6 +75,26 @@ export type Transaction = {
   updatedAt: ISODateTime
 }
 
+// ---------- recurring (repeating monthly income / expense) ----------
+
+// A rule like "Rent, $150, from Cash USD, on day 5 of every month".
+// The app never adds money by itself: when a month's date arrives, the Dashboard
+// shows it as "due" and you press Add (or Skip).
+export type RecurringRule = {
+  id: string
+  type: CategoryType // 'income' | 'expense'
+  accountId: string
+  categoryId: string
+  amountMinor: number
+  currency: Currency // copied from the account
+  note: string
+  dayOfMonth: number // 1-31 (in short months, the last day is used)
+  nextMonth: YearMonth // the next month that is not added or skipped yet, e.g. "2027-01"
+  active: boolean // false = paused
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
 // ---------- budgets ----------
 
 export type Budget = {

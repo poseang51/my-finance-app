@@ -17,6 +17,7 @@ import { IncomeExpenseChart, type IncomeExpensePoint } from '../../components/ch
 import { CategoryIcon } from '../../components/common/CategoryIcon'
 import { BudgetOverview } from '../../components/dashboard/BudgetOverview'
 import { SavingsOverview } from '../../components/dashboard/SavingsOverview'
+import { DueRecurringCard } from '../../components/recurring/DueRecurringCard'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
@@ -196,6 +197,9 @@ export function DashboardPage() {
           </RouterLink>
         )}
       </section>
+
+      {/* Repeating transactions whose date has come (hidden when none) */}
+      <DueRecurringCard categoryById={categoryById} />
 
       {/* Summary cards (selected currency only, never mixed) */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
