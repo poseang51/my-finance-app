@@ -113,6 +113,8 @@ export const en = {
     date: 'Date',
     note: 'Note (optional)',
     notePlaceholder: 'e.g. Lunch with family',
+    duplicate: 'Duplicate',
+    futureDate: 'This date is in the future. It already counts in your balance. Is that right?',
     repeat: 'Repeat every month on this day',
     repeatHint: 'For rent, internet, salary… The Dashboard will remind you each month; nothing is added without you.',
     save: 'Save',

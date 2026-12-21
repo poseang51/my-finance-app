@@ -1,7 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Copy } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { CategoryIcon } from '../../components/common/CategoryIcon'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
+import { db } from '../../database/db'
 import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
 import { calculateBalances } from '../../services/balanceService'
@@ -26,8 +29,27 @@ type TransactionFormPageProps = {
   transaction?: Transaction // given = edit mode; missing = add mode
 }
 
-// Add Income / Add Expense form. Also used to edit an existing income or expense.
-export function TransactionFormPage({ type, transaction }: TransactionFormPageProps) {
+// Add Income / Add Expense. With ?copy=<id> in the address, the form starts as a
+// copy of that transaction (same amount, account, category and note; today's date).
+export function TransactionFormPage(props: TransactionFormPageProps) {
+  const [searchParams] = useSearchParams()
+  const copyId = props.transaction ? null : searchParams.get('copy')
+  // undefined = still loading, null = nothing to copy
+  const template = useLiveQuery(
+    async () => (copyId ? ((await db.transactions.get(copyId)) ?? null) : null),
+    [copyId],
+  )
+  if (template === undefined) return null
+  const usable = template && template.type === props.type ? template : undefined
+  return <TransactionForm key={copyId ?? 'new'} {...props} template={usable} />
+}
+
+// The form itself. Also used to edit an existing income or expense.
+function TransactionForm({
+  type,
+  transaction,
+  template,
+}: TransactionFormPageProps & { template?: Transaction }) {
   const { t, language } = useLanguage()
   const navigate = useNavigate()
   const data = useFinanceData()
@@ -35,13 +57,16 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
 
   // What the user has typed or picked. An empty id means "not picked yet".
   // In edit mode, everything starts with the saved values.
+  // A copy starts with the template's values, but with today's date.
+  const start = transaction ?? template
   const [amountText, setAmountText] = useState(() =>
-    transaction ? amountToInput(transaction.amountMinor, transaction.currency) : '',
+    start ? amountToInput(start.amountMinor, start.currency) : '',
   )
-  const [pickedAccountId, setPickedAccountId] = useState(transaction?.accountId ?? '')
-  const [pickedCategoryId, setPickedCategoryId] = useState(transaction?.categoryId ?? '')
-  const [date, setDate] = useState(() => transaction?.transactionDate ?? toISODate(new Date()))
-  const [note, setNote] = useState(transaction?.note ?? '')
+  const [pickedAccountId, setPickedAccountId] = useState(start?.accountId ?? '')
+  const [pickedCategoryId, setPickedCategoryId] = useState(start?.categoryId ?? '')
+  const [today] = useState(() => toISODate(new Date()))
+  const [date, setDate] = useState(() => transaction?.transactionDate ?? today)
+  const [note, setNote] = useState(start?.note ?? '')
   const [repeat, setRepeat] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -235,6 +260,12 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
                 onChange={(event) => setDate(event.target.value)}
                 className={inputClass}
               />
+              {/* A future date is allowed (e.g. planned), but it is often a mistake. */}
+              {date > today && (
+                <p className="mt-1 rounded-lg bg-warning/15 px-2 py-1 text-xs text-amber-800">
+                  {t.transactionForm.futureDate}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="note" className={labelClass}>
@@ -276,6 +307,16 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
 
           {/* Buttons */}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {transaction && (
+              <button
+                type="button"
+                onClick={() => navigate(`/${transaction.type}/new?copy=${transaction.id}`)}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <Copy className="h-4 w-4" />
+                {t.transactionForm.duplicate}
+              </button>
+            )}
             {isEdit && (
               <button
                 type="button"
