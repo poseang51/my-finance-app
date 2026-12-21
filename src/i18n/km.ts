@@ -304,6 +304,12 @@ export const km: Translations = {
     skip: 'រំលង',
     manage: 'គ្រប់គ្រង',
   },
+  settingsTabs: {
+    general: 'ទូទៅ',
+    security: 'សុវត្ថិភាព និង PIN',
+    data: 'ទិន្នន័យ',
+    about: 'អំពីកម្មវិធី',
+  },
   appearance: {
     title: 'រូបរាង',
     subtitle: 'ស្វ័យប្រវត្តិ ធ្វើតាមការកំណត់ពន្លឺ ឬងងឹតរបស់ទូរសព្ទ ឬកុំព្យូទ័រនេះ។',

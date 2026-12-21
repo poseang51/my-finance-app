@@ -289,6 +289,12 @@ export const en = {
     skip: 'Skip',
     manage: 'Manage',
   },
+  settingsTabs: {
+    general: 'General',
+    security: 'Security & PIN',
+    data: 'Data',
+    about: 'About',
+  },
   appearance: {
     title: 'Appearance',
     subtitle: 'Automatic follows the light or dark setting of this phone or computer.',
