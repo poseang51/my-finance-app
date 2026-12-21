@@ -461,6 +461,11 @@ export const km: Translations = {
     confirmDelete: 'លុបគណនីនេះមែនទេ? មិនអាចយកមកវិញបានទេ។',
     noAccounts: 'មិនទាន់មានគណនីទេ។',
     totalIn: 'សរុបជា',
+    totalTitle: 'សមតុល្យសរុប',
+    activeCount: 'គណនីសកម្ម {n}',
+    combined: '≈ {amount} រួមគ្នាទាំងអស់ (អត្រា {rate} = $1)',
+    history: 'ប្រវត្តិ',
+    transfer: 'ផ្ទេរប្រាក់',
     invalidBalance: 'សូមបញ្ចូលសមតុល្យត្រឹមត្រូវ ឧ. 100.50 ឬ -20។',
   },
   errors: {

@@ -1,6 +1,6 @@
 import { Download, Plus, ReceiptText, Search, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link as RouterLink } from 'react-router'
+import { Link as RouterLink, useSearchParams } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { TransactionRow } from '../../components/transactions/TransactionRow'
@@ -30,7 +30,9 @@ export function TransactionsPage() {
   // ---------- Filters ----------
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [search, setSearch] = useState('')
-  const [accountId, setAccountId] = useState('')
+  // ?account=<id> (from the Accounts page "History" link) starts with that account selected.
+  const [searchParams] = useSearchParams()
+  const [accountId, setAccountId] = useState(() => searchParams.get('account') ?? '')
   const [categoryId, setCategoryId] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')

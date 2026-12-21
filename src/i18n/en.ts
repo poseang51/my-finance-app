@@ -446,6 +446,11 @@ export const en = {
     confirmDelete: 'Delete this account? This cannot be undone.',
     noAccounts: 'No accounts yet.',
     totalIn: 'Total in',
+    totalTitle: 'Total balance',
+    activeCount: '{n} active accounts',
+    combined: '≈ {amount} all together (rate {rate} = $1)',
+    history: 'History',
+    transfer: 'Transfer',
     invalidBalance: 'Please enter a valid balance, e.g. 100.50 or -20.',
   },
   errors: {

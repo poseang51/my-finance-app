@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { db } from '../../database/db'
 import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -61,7 +61,9 @@ function TransferForm({ transfer, savedRate }: TransferFormProps) {
   const navigate = useNavigate()
   const data = useFinanceData()
 
-  const [fromId, setFromId] = useState(transfer?.accountId ?? '')
+  // ?from=<id> (from the Accounts page "Transfer" link) starts with that account.
+  const [searchParams] = useSearchParams()
+  const [fromId, setFromId] = useState(transfer?.accountId ?? searchParams.get('from') ?? '')
   const [toId, setToId] = useState(transfer?.destinationAccountId ?? '')
   const [amountText, setAmountText] = useState(() =>
     transfer ? amountToInput(transfer.amountMinor, transfer.currency) : '',
