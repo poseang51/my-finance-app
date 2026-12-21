@@ -8,7 +8,12 @@ export function Header() {
   const { t, toggleLanguage } = useLanguage()
   const { pathname } = useLocation()
   const current = findNavItem(pathname)
-  const title = current ? t.nav[current.labelKey] : t.app.name
+  const isEditTransaction = /^\/transactions\/[^/]+\/edit$/.test(pathname)
+  const title = current
+    ? t.nav[current.labelKey]
+    : isEditTransaction
+      ? t.transactions.editTitle
+      : t.app.name
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">

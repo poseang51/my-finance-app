@@ -4,7 +4,9 @@ import { allPages } from './components/layout/navItems'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { EditTransactionPage } from './pages/Transactions/EditTransactionPage'
 import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
+import { TransactionsPage } from './pages/Transactions/TransactionsPage'
 
 // Hash URLs look like  /#/accounts
 // They work on GitHub Pages and offline, because the browser never asks
@@ -12,6 +14,8 @@ import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/transactions', element: <TransactionsPage /> },
+  { path: '/transactions/:id/edit', element: <EditTransactionPage /> },
   { path: '/income/new', element: <TransactionFormPage key="income" type="income" /> },
   { path: '/expense/new', element: <TransactionFormPage key="expense" type="expense" /> },
 ]

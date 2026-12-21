@@ -5,11 +5,15 @@ import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
 import { calculateBalances } from '../../services/balanceService'
-import { createIncomeOrExpense } from '../../services/transactionService'
-import type { CategoryType } from '../../types/database'
+import {
+  createIncomeOrExpense,
+  deleteTransaction,
+  updateIncomeOrExpense,
+} from '../../services/transactionService'
+import type { CategoryType, Transaction } from '../../types/database'
 import { toISODate } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
-import { formatMoney, parseAmountInput } from '../../utils/money'
+import { amountToInput, formatMoney, parseAmountInput } from '../../utils/money'
 
 // Shared look for text inputs and selects.
 export const inputClass =
@@ -18,20 +22,25 @@ export const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700'
 
 type TransactionFormPageProps = {
   type: CategoryType // 'income' | 'expense'
+  transaction?: Transaction // given = edit mode; missing = add mode
 }
 
-// Add Income / Add Expense form.
-export function TransactionFormPage({ type }: TransactionFormPageProps) {
+// Add Income / Add Expense form. Also used to edit an existing income or expense.
+export function TransactionFormPage({ type, transaction }: TransactionFormPageProps) {
   const { t, language } = useLanguage()
   const navigate = useNavigate()
   const data = useFinanceData()
+  const isEdit = transaction !== undefined
 
   // What the user has typed or picked. An empty id means "not picked yet".
-  const [amountText, setAmountText] = useState('')
-  const [pickedAccountId, setPickedAccountId] = useState('')
-  const [pickedCategoryId, setPickedCategoryId] = useState('')
-  const [date, setDate] = useState(() => toISODate(new Date()))
-  const [note, setNote] = useState('')
+  // In edit mode, everything starts with the saved values.
+  const [amountText, setAmountText] = useState(() =>
+    transaction ? amountToInput(transaction.amountMinor, transaction.currency) : '',
+  )
+  const [pickedAccountId, setPickedAccountId] = useState(transaction?.accountId ?? '')
+  const [pickedCategoryId, setPickedCategoryId] = useState(transaction?.categoryId ?? '')
+  const [date, setDate] = useState(() => transaction?.transactionDate ?? toISODate(new Date()))
+  const [note, setNote] = useState(transaction?.note ?? '')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -72,20 +81,37 @@ export function TransactionFormPage({ type }: TransactionFormPageProps) {
     }
     if (!account || !category) return
 
+    const input = {
+      type,
+      accountId: account.id,
+      categoryId: category.id,
+      amountMinor,
+      transactionDate: date,
+      note,
+    }
+
     setSaving(true)
     try {
-      await createIncomeOrExpense({
-        type,
-        accountId: account.id,
-        categoryId: category.id,
-        amountMinor,
-        transactionDate: date,
-        note,
-      })
-      navigate('/')
+      if (transaction) {
+        await updateIncomeOrExpense(transaction.id, input)
+        navigate('/transactions')
+      } else {
+        await createIncomeOrExpense(input)
+        navigate('/')
+      }
     } catch (caught) {
       setError(getErrorMessage(caught, t))
       setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!transaction || !window.confirm(t.transactions.confirmDelete)) return
+    try {
+      await deleteTransaction(transaction.id)
+      navigate('/transactions')
+    } catch (caught) {
+      setError(getErrorMessage(caught, t))
     }
   }
 
@@ -97,16 +123,18 @@ export function TransactionFormPage({ type }: TransactionFormPageProps) {
       className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       noValidate
     >
-      {/* Income / Expense switch */}
-      <SegmentedControl
-        ariaLabel={t.transactionForm.typeLabel}
-        value={type}
-        onChange={(value) => navigate(value === 'income' ? '/income/new' : '/expense/new')}
-        options={[
-          { value: 'income', label: t.nav.addIncome },
-          { value: 'expense', label: t.nav.addExpense },
-        ]}
-      />
+      {/* Income / Expense switch (only when adding; an edit keeps its type) */}
+      {!isEdit && (
+        <SegmentedControl
+          ariaLabel={t.transactionForm.typeLabel}
+          value={type}
+          onChange={(value) => navigate(value === 'income' ? '/income/new' : '/expense/new')}
+          options={[
+            { value: 'income', label: t.nav.addIncome },
+            { value: 'expense', label: t.nav.addExpense },
+          ]}
+        />
+      )}
 
       {activeAccounts.length === 0 ? (
         <p className="rounded-xl bg-warning/15 p-4 text-sm text-amber-800">
@@ -223,6 +251,15 @@ export function TransactionFormPage({ type }: TransactionFormPageProps) {
 
           {/* Buttons */}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {isEdit && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="rounded-xl px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 sm:mr-auto"
+              >
+                {t.transactions.delete}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate(-1)}

@@ -17,6 +17,7 @@ import { CategoryIcon } from '../../components/common/CategoryIcon'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
+import { TransactionRow } from '../../components/transactions/TransactionRow'
 import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
@@ -29,8 +30,9 @@ import {
 import { sortNewestFirst } from '../../services/transactionService'
 import type { Category } from '../../types/database'
 import { CURRENCIES, PERIODS, type Currency, type Period } from '../../types/finance'
-import { formatFullDate, formatShortDate, getPeriodRange } from '../../utils/date'
+import { formatFullDate, getPeriodRange } from '../../utils/date'
 import { formatMoney } from '../../utils/money'
+import { editTransactionPath } from '../../utils/routes'
 
 // ---------- Styles shared by the small link buttons ----------
 
@@ -257,51 +259,16 @@ export function DashboardPage() {
             </EmptyState>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {recent.map((item) => {
-                const category = item.categoryId ? categoryById.get(item.categoryId) : undefined
-                const account = accountById.get(item.accountId)
-                const destination = item.destinationAccountId
-                  ? accountById.get(item.destinationAccountId)
-                  : undefined
-
-                const title =
-                  item.type === 'transfer'
-                    ? t.nav.transfer
-                    : category
-                      ? categoryName(category)
-                      : '—'
-                const accountText =
-                  item.type === 'transfer'
-                    ? `${account?.name ?? '—'} → ${destination?.name ?? '—'}`
-                    : (account?.name ?? '—')
-                const sign = item.type === 'income' ? '+' : item.type === 'expense' ? '−' : ''
-                const amountClass =
-                  item.type === 'income'
-                    ? 'text-success'
-                    : item.type === 'expense'
-                      ? 'text-red-600'
-                      : 'text-slate-700'
-
-                return (
-                  <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <CategoryIcon
-                      icon={item.type === 'transfer' ? 'ArrowLeftRight' : (category?.icon ?? '')}
-                      color={item.type === 'transfer' ? '#2563eb' : (category?.color ?? '#64748b')}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{title}</p>
-                      <p className="truncate text-xs text-slate-500">
-                        {accountText} · {formatShortDate(item.transactionDate, language, t)}
-                        {item.note && ` · ${item.note}`}
-                      </p>
-                    </div>
-                    <p className={`shrink-0 text-sm font-semibold tabular-nums ${amountClass}`}>
-                      {sign}
-                      {formatMoney(item.amountMinor, item.currency)}
-                    </p>
-                  </li>
-                )
-              })}
+              {recent.map((item) => (
+                <li key={item.id}>
+                  <TransactionRow
+                    transaction={item}
+                    categoryById={categoryById}
+                    accountById={accountById}
+                    to={editTransactionPath(item)}
+                  />
+                </li>
+              ))}
             </ul>
           )}
         </SectionCard>
