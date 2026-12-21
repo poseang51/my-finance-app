@@ -386,6 +386,9 @@ export async function disconnectSync(): Promise<void> {
   setStatus({ connected: false, syncing: false, lastSyncAt: null, error: null })
 }
 
+// Set after signing out; the welcome screen is shown until you choose again.
+export const SIGNED_OUT_KEY = 'myfinance.signedOut'
+
 // Sign out: send the last changes to GitHub first, then remove ALL data from this
 // device. Your data stays in your encrypted gist; sign in again to get it back.
 // If the last sync fails (e.g. no internet), nothing is removed.
@@ -395,6 +398,9 @@ export async function signOutThisDevice(): Promise<void> {
   if (!after.connected) throw new SyncError('NOT_CONNECTED')
   if (after.error) throw new SyncError(after.error)
   await db.delete()
+  // Show the welcome (sign in) screen next, whatever the address was.
+  localStorage.setItem(SIGNED_OUT_KEY, '1')
+  window.location.hash = '#/'
   window.location.reload()
 }
 

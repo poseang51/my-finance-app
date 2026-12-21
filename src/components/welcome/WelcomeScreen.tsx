@@ -2,12 +2,22 @@ import { ArrowLeft, ExternalLink, Languages, Loader2, LogIn, UserPlus, Wallet } 
 import { useState, type FormEvent } from 'react'
 import { db } from '../../database/db'
 import { useLanguage } from '../../hooks/useLanguage'
-import { connectSync, hasSyncFile, startAutoSync, SyncError, type SyncErrorCode } from '../../services/sync/syncService'
+import {
+  connectSync,
+  hasSyncFile,
+  SIGNED_OUT_KEY,
+  startAutoSync,
+  SyncError,
+  type SyncErrorCode,
+} from '../../services/sync/syncService'
 import { inputClass, labelClass } from '../../pages/Transactions/TransactionFormPage'
 
 const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=MY%20FINANCE%20APP%20sync'
 
-const markWelcomeDone = () => db.sync_state.put({ key: 'welcomeDone', value: new Date().toISOString() })
+const markWelcomeDone = () => {
+  localStorage.removeItem(SIGNED_OUT_KEY)
+  return db.sync_state.put({ key: 'welcomeDone', value: new Date().toISOString() })
+}
 
 // "New user" or "Sign in". Signing in = your GitHub token + your sync password:
 // it downloads your encrypted data from your private gist and unlocks it here.
@@ -44,6 +54,7 @@ export function WelcomeScreen() {
   function handlePassword(event: FormEvent) {
     event.preventDefault()
     void run(async () => {
+      localStorage.removeItem(SIGNED_OUT_KEY)
       await connectSync(token, password, null)
       await markWelcomeDone()
       void startAutoSync()

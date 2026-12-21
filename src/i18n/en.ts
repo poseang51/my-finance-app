@@ -370,6 +370,8 @@ export const en = {
     syncNow: 'Sync now',
     disconnect: 'Turn off sync on this device',
     signOut: 'Sign out of this device',
+    signInNote:
+      'Already use the app on another device? This is where you sign in: paste your GitHub token, press Continue, then type your sync password.',
     confirmSignOut:
       'Sign out? Your last changes are synced first, then ALL data is removed from this device. It stays in your encrypted sync; sign in again with your token and sync password to get it back.',
     confirmDisconnect: 'Turn off sync on this device? The data stays on this device and on GitHub.',

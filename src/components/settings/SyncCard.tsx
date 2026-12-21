@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Cloud, ExternalLink, Loader2, Lock, LogOut, RefreshCw } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Cloud, ExternalLink, Loader2, Lock, LogIn, LogOut, RefreshCw } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useSyncStatus } from '../../hooks/useSyncStatus'
@@ -158,6 +158,10 @@ export function SyncCard() {
 
         {mode === 'token' ? (
           <form onSubmit={handleToken} className="space-y-4" noValidate>
+            <p className="flex gap-2 rounded-xl border border-slate-200 p-3 text-sm text-slate-700">
+              <LogIn className="h-5 w-5 shrink-0 text-primary" />
+              {s.signInNote}
+            </p>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
               <li>
                 {s.step1}{' '}
