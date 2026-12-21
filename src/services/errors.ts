@@ -13,6 +13,9 @@ export type FinanceErrorCode =
   | 'CATEGORY_IN_USE'
   | 'SAME_ACCOUNT_TRANSFER'
   | 'TRANSACTION_NOT_FOUND'
+  | 'GOAL_NOT_FOUND'
+  | 'GOAL_HAS_CONTRIBUTIONS'
+  | 'WITHDRAW_TOO_MUCH'
 
 export class FinanceError extends Error {
   readonly code: FinanceErrorCode

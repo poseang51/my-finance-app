@@ -14,6 +14,9 @@ export function Header() {
     [/^\/transfer\/[^/]+\/edit$/, t.transfer.editTitle],
     [/^\/accounts\/new$/, t.accounts.newTitle],
     [/^\/categories\/new$/, t.categories.newTitle],
+    [/^\/savings\/new$/, t.savings.newTitle],
+    [/^\/savings\/[^/]+\/edit$/, t.savings.editTitle],
+    [/^\/savings\/[^/]+$/, t.savings.detailTitle],
     [/^\/categories\/[^/]+\/edit$/, t.categories.editTitle],
     [/^\/accounts\/[^/]+\/edit$/, t.accounts.editTitle],
   ]

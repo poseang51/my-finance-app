@@ -15,6 +15,9 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   CATEGORY_IN_USE: 'categoryInUse',
   SAME_ACCOUNT_TRANSFER: 'sameAccountTransfer',
   TRANSACTION_NOT_FOUND: 'transactionNotFound',
+  GOAL_NOT_FOUND: 'goalNotFound',
+  GOAL_HAS_CONTRIBUTIONS: 'goalHasContributions',
+  WITHDRAW_TOO_MUCH: 'withdrawTooMuch',
 }
 
 // Turns any error into a message in the current language.

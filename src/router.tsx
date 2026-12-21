@@ -11,6 +11,9 @@ import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { EditTransactionPage } from './pages/Transactions/EditTransactionPage'
 import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
+import { GoalDetailPage } from './pages/Savings/GoalDetailPage'
+import { GoalFormPage } from './pages/Savings/GoalFormPage'
+import { SavingsPage } from './pages/Savings/SavingsPage'
 import { TransactionsPage } from './pages/Transactions/TransactionsPage'
 import { TransferPage } from './pages/Transfer/TransferPage'
 
@@ -20,6 +23,10 @@ import { TransferPage } from './pages/Transfer/TransferPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/savings', element: <SavingsPage /> },
+  { path: '/savings/new', element: <GoalFormPage /> },
+  { path: '/savings/:id', element: <GoalDetailPage /> },
+  { path: '/savings/:id/edit', element: <GoalFormPage /> },
   { path: '/budgets', element: <BudgetsPage /> },
   { path: '/categories', element: <CategoriesPage /> },
   { path: '/categories/new', element: <CategoryFormPage /> },
