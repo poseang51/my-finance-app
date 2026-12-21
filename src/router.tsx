@@ -1,6 +1,8 @@
 import { createHashRouter } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
 import { allPages } from './components/layout/navItems'
+import { AccountFormPage } from './pages/Accounts/AccountFormPage'
+import { AccountsPage } from './pages/Accounts/AccountsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -14,6 +16,9 @@ import { TransactionsPage } from './pages/Transactions/TransactionsPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/accounts', element: <AccountsPage /> },
+  { path: '/accounts/new', element: <AccountFormPage /> },
+  { path: '/accounts/:id/edit', element: <AccountFormPage /> },
   { path: '/transactions', element: <TransactionsPage /> },
   { path: '/transactions/:id/edit', element: <EditTransactionPage /> },
   { path: '/income/new', element: <TransactionFormPage key="income" type="income" /> },

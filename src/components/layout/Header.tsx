@@ -8,12 +8,15 @@ export function Header() {
   const { t, toggleLanguage } = useLanguage()
   const { pathname } = useLocation()
   const current = findNavItem(pathname)
-  const isEditTransaction = /^\/transactions\/[^/]+\/edit$/.test(pathname)
+  // Pages whose URL contains an id (or is not in the menu) get their title here.
+  const otherTitles: [RegExp, string][] = [
+    [/^\/transactions\/[^/]+\/edit$/, t.transactions.editTitle],
+    [/^\/accounts\/new$/, t.accounts.newTitle],
+    [/^\/accounts\/[^/]+\/edit$/, t.accounts.editTitle],
+  ]
   const title = current
     ? t.nav[current.labelKey]
-    : isEditTransaction
-      ? t.transactions.editTitle
-      : t.app.name
+    : (otherTitles.find(([pattern]) => pattern.test(pathname))?.[1] ?? t.app.name)
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">

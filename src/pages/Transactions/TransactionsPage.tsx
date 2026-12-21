@@ -230,13 +230,17 @@ export function TransactionsPage() {
         {/* Result count, totals and clear button */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <span className="font-medium">
-            {filtered.length} {t.transactions.results}
+            {t.transactions.results}: {filtered.length}
           </span>
           {totals.map((row) => (
             <span key={row.currency} className="tabular-nums text-slate-600">
-              {row.currency}:{' '}
-              <span className="text-success">+{formatMoney(row.income, row.currency)}</span>{' '}
-              <span className="text-red-600">−{formatMoney(row.expense, row.currency)}</span>
+              {row.currency}:
+              {row.income > 0 && (
+                <span className="ml-1 text-success">+{formatMoney(row.income, row.currency)}</span>
+              )}
+              {row.expense > 0 && (
+                <span className="ml-1 text-red-600">−{formatMoney(row.expense, row.currency)}</span>
+              )}
             </span>
           ))}
           {hasFilters && (

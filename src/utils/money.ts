@@ -52,12 +52,28 @@ export function parseAmountInput(text: string, currency: Currency): number | nul
   return minor
 }
 
+// Like parseAmountInput, but for an opening balance: 0 and negative values
+// (for example a loan) are allowed, and an empty box means 0.
+export function parseBalanceInput(text: string, currency: Currency): number | null {
+  const clean = text.replace(/[\s,]/g, '')
+  if (clean === '' || clean === '0') return 0
+  const negative = clean.startsWith('-')
+  const amount = parseAmountInput(negative ? clean.slice(1) : clean, currency)
+  if (amount === null) {
+    // "0.00" is valid too
+    return /^-?0+(\.0{1,2})?$/.test(clean) ? 0 : null
+  }
+  return negative ? -amount : amount
+}
+
 // The opposite: minor units -> text for an input box (1250 -> "12.50", 40000 -> "40000").
 export function amountToInput(amountMinor: number, currency: Currency): string {
   if (currency === 'KHR') return String(amountMinor)
-  const whole = Math.floor(amountMinor / 100)
-  const cents = String(amountMinor % 100).padStart(2, '0')
-  return `${whole}.${cents}`
+  const sign = amountMinor < 0 ? '-' : ''
+  const absolute = Math.abs(amountMinor)
+  const whole = Math.floor(absolute / 100)
+  const cents = String(absolute % 100).padStart(2, '0')
+  return `${sign}${whole}.${cents}`
 }
 
 // Convert between USD and KHR with a rate that the USER typed (riel per 1 dollar).
