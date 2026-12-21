@@ -304,8 +304,41 @@ export const km: Translations = {
     skip: 'រំលង',
     manage: 'គ្រប់គ្រង',
   },
-  sync: {
-    title: 'Sync រវាងឧបករណ៍របស់អ្នក',
+  drive: {
+    title: 'Backup ស្វ័យប្រវត្តិទៅ Google Drive',
+    subtitle: 'Backup ដែលអ៊ិនគ្រីប នៅក្នុង Google Drive របស់អ្នកផ្ទាល់',
+    intro:
+      'ជ្រើសពាក្យសម្ងាត់ backup។ Backup ត្រូវបានអ៊ិនគ្រីបលើឧបករណ៍នេះ ហើយរក្សាទុកក្នុង folder "MY FINANCE APP Backups" ក្នុង Google Drive របស់អ្នក។ App មើលឃើញតែឯកសារដែលវាបង្កើតប៉ុណ្ណោះ មិនឃើញឯកសារផ្សេងទៀតរបស់អ្នកទេ។',
+    passwordNote:
+      'ពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។ App រក្សាតែសោដែលចាក់សោ ដែលបង្កើតពីវា។ អ្នកត្រូវការពាក្យសម្ងាត់ពេល Restore ដូច្នេះសូមកត់ទុកនៅកន្លែងមានសុវត្ថិភាព។',
+    turnOn: 'ភ្ជាប់ Google Drive ហើយ Backup',
+    restoreFromDrive: 'Restore ពី Google Drive',
+    on: 'Backup ស្វ័យប្រវត្តិកំពុងបើក',
+    running: 'កំពុង Backup ទៅ Google Drive…',
+    last: 'Backup ចុងក្រោយទៅ Google Drive',
+    schedule:
+      'វា Backup ពេលដល់ថ្ងៃរំលឹក backup (ពេល app បើក)។ បើ Google សុំ login ម្ដងទៀត ផ្ទាំងរំលឹកនឹងបង្ហាញប៊ូតុងចុចតែម្ដង។ រក្សាទុកតែ {n} backup ថ្មីបំផុត ចាស់ៗត្រូវដាក់ក្នុងធុងសំរាម Google Drive។',
+    changeSchedule: 'ប្ដូររយៈពេល',
+    backupNow: 'Backup ឥឡូវ',
+    showFiles: 'Backup ក្នុង Google Drive',
+    noFiles: 'មិនទាន់មាន backup ក្នុង Google Drive នៅឡើយ។',
+    restoreThis: 'Restore',
+    fromDrive: 'ពី Google Drive: {file}។ វាយពាក្យសម្ងាត់ backup របស់វា ហើយពិនិត្យ។',
+    turnOff: 'បិទ',
+    confirmOff: 'បិទ Backup ស្វ័យប្រវត្តិទៅ Google Drive លើឧបករណ៍នេះមែនទេ? Backup ដែលមានក្នុង Google Drive នៅតែរក្សាទុក។',
+    notSetUp: 'Backup ទៅ Google Drive មិនទាន់រៀបចំនៅឡើយ (app ត្រូវការ Google Client ID)។',
+    bannerDue: 'ដល់ពេល Backup ទៅ Google Drive ហើយ។',
+    bannerAction: 'Backup ទៅ Google Drive',
+    errors: {
+      NO_CLIENT_ID: 'Backup ទៅ Google Drive មិនទាន់រៀបចំនៅឡើយ។',
+      SIGN_IN_CANCELLED: 'ផ្ទាំង login Google ត្រូវបានបិទ ឬមិនអនុញ្ញាត។ សូមព្យាយាមម្ដងទៀត។',
+      SIGN_IN_NEEDED: 'សូម login Google ម្ដងទៀត (ចុចប៊ូតុង)។',
+      OFFLINE: 'គ្មាន internet។ សូមព្យាយាមម្ដងទៀតពេលមាន internet។',
+      NO_SPACE: 'Google Drive របស់អ្នកពេញហើយ។',
+      GOOGLE_ERROR: 'មិនអាចភ្ជាប់ទៅ Google Drive បានទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។',
+    },
+  },
+  sync: {    title: 'Sync រវាងឧបករណ៍របស់អ្នក',
     subtitle: 'Laptop, iPhone និង iPad បង្ហាញទិន្នន័យដូចគ្នា',
     privacy:
       'ទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីបលើឧបករណ៍នេះ ដោយពាក្យសម្ងាត់ Sync មុនពេលផ្ញើទៅ gist សម្ងាត់ក្នុងគណនី GitHub របស់អ្នកផ្ទាល់។ GitHub មិនអាចអានវាបានទេ។ ពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុក ឬផ្ញើទៅណាទេ។',

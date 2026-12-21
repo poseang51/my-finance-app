@@ -289,8 +289,41 @@ export const en = {
     skip: 'Skip',
     manage: 'Manage',
   },
-  sync: {
-    title: 'Sync between your devices',
+  drive: {
+    title: 'Automatic backup to Google Drive',
+    subtitle: 'Encrypted backups in your own Google Drive',
+    intro:
+      'Choose a backup password. Backups are encrypted on this device and saved in the "MY FINANCE APP Backups" folder in your Google Drive. The app can only see the files it made, never your other files.',
+    passwordNote:
+      'The password is never saved. The app keeps only a locked key made from it. You need the password to restore, so write it down somewhere safe.',
+    turnOn: 'Connect Google Drive and back up',
+    restoreFromDrive: 'Restore from Google Drive',
+    on: 'Automatic backup is on',
+    running: 'Backing up to Google Drive…',
+    last: 'Last Google Drive backup',
+    schedule:
+      'It backs up when the backup reminder is due (while the app is open). If Google asks to sign in again, the banner shows a one-tap button. Only the newest {n} backups are kept; older ones go to the Google Drive trash.',
+    changeSchedule: 'Change how often',
+    backupNow: 'Back up now',
+    showFiles: 'Backups in Google Drive',
+    noFiles: 'No backups in Google Drive yet.',
+    restoreThis: 'Restore',
+    fromDrive: 'From Google Drive: {file}. Type its backup password, then check it.',
+    turnOff: 'Turn off',
+    confirmOff: 'Turn off automatic Google Drive backup on this device? The backups already in Google Drive are kept.',
+    notSetUp: 'Google Drive backup is not set up yet (the app needs its Google Client ID).',
+    bannerDue: 'It is time for your Google Drive backup.',
+    bannerAction: 'Back up to Google Drive',
+    errors: {
+      NO_CLIENT_ID: 'Google Drive backup is not set up yet.',
+      SIGN_IN_CANCELLED: 'Google sign-in was closed or not allowed. Please try again.',
+      SIGN_IN_NEEDED: 'Please sign in to Google again (tap the button).',
+      OFFLINE: 'No internet. Please try again when you are online.',
+      NO_SPACE: 'Your Google Drive is full.',
+      GOOGLE_ERROR: 'Could not reach Google Drive. Please try again later.',
+    },
+  },
+  sync: {    title: 'Sync between your devices',
     subtitle: 'Laptop, iPhone and iPad show the same data',
     privacy:
       'Your data is encrypted on this device with your sync password before it is sent to a private (secret) gist in your own GitHub account. GitHub cannot read it. The password is never saved or sent.',

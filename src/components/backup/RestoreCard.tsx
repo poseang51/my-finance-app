@@ -15,15 +15,17 @@ import { SectionCard } from '../common/SectionCard'
 
 type RestoreCardProps = {
   formatDateTime: (iso: string) => string
+  // A backup file downloaded from Google Drive (instead of choosing one from this device).
+  initialFile?: File | null
 }
 
 // Restore in two steps:
 // 1. Open the file with its password and show what is inside (nothing is changed yet).
 // 2. Only after you confirm, replace all data on this device.
-export function RestoreCard({ formatDateTime }: RestoreCardProps) {
+export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardProps) {
   const { t } = useLanguage()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [file, setFile] = useState<File | null>(null)
+  const [file, setFile] = useState<File | null>(initialFile)
   const [password, setPassword] = useState('')
   const [payload, setPayload] = useState<BackupPayload | null>(null)
   const [busy, setBusy] = useState<'checking' | 'restoring' | null>(null)
@@ -76,6 +78,11 @@ export function RestoreCard({ formatDateTime }: RestoreCardProps) {
     <SectionCard title={t.backup.restoreTitle} subtitle={t.backup.restoreSubtitle}>
       {!payload ? (
         <form onSubmit={handleCheck} className="space-y-4">
+          {file && file === initialFile && (
+            <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
+              {t.drive.fromDrive.replace('{file}', file.name)}
+            </p>
+          )}
           <div>
             <label htmlFor="restore-file" className={labelClass}>
               {t.backup.chooseFile}

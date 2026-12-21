@@ -10,6 +10,7 @@ import { UpdatePrompt } from './components/pwa/UpdatePrompt.tsx'
 import { openDatabase } from './database/openDatabase.ts'
 import { applyTheme, watchSystemTheme } from './utils/theme.ts'
 import { installSyncHooks, startAutoSync } from './services/sync/syncService.ts'
+import { startDriveBackup } from './services/drive/driveBackupService.ts'
 
 // Light or dark colors (index.html already did this once, before the app loaded).
 applyTheme()
@@ -20,7 +21,7 @@ installSyncHooks()
 
 // Open the local database (IndexedDB), then start syncing (only if you connected sync).
 openDatabase()
-  .then(() => startAutoSync())
+  .then(() => Promise.all([startAutoSync(), startDriveBackup()]))
   .catch((error: unknown) => {
     console.error('Could not open MyFinanceDB:', error)
   })

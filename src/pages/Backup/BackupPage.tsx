@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CircleCheck, Download, Eye, EyeOff, LockKeyhole, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { DriveBackupCard } from '../../components/backup/DriveBackupCard'
 import { RestoreCard } from '../../components/backup/RestoreCard'
 import { SectionCard } from '../../components/common/SectionCard'
 import { db } from '../../database/db'
@@ -28,6 +29,8 @@ export function BackupPage() {
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
   const [savedFile, setSavedFile] = useState('')
+  // A backup chosen in the Google Drive list, handed to the Restore card.
+  const [driveFile, setDriveFile] = useState<File | null>(null)
 
   const formatDateTime = (iso: string) =>
     new Date(iso).toLocaleString(language === 'km' ? 'km-KH' : 'en-US', {
@@ -142,7 +145,15 @@ export function BackupPage() {
         </form>
       </SectionCard>
 
-      <RestoreCard formatDateTime={formatDateTime} />
+      <DriveBackupCard
+        formatDateTime={formatDateTime}
+        onRestoreFile={(picked) => {
+          setDriveFile(picked)
+          setTimeout(() => document.getElementById('restore-password')?.focus(), 50)
+        }}
+      />
+
+      <RestoreCard key={driveFile?.name ?? 'device'} formatDateTime={formatDateTime} initialFile={driveFile} />
 
       <SectionCard title={t.backup.howItWorks}>
         <div className="flex gap-3 text-sm text-slate-600">

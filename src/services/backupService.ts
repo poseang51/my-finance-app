@@ -20,7 +20,7 @@ import { FinanceError } from './errors'
 export const BACKUP_FORMAT = 'my-finance-app-backup'
 export const BACKUP_FORMAT_VERSION = 1
 export const MIN_PASSWORD_LENGTH = 8
-const PBKDF2_ITERATIONS = 600_000
+export const PBKDF2_ITERATIONS = 600_000
 
 export const BACKUP_TABLES = [
   'accounts',
@@ -55,20 +55,20 @@ export type BackupFile = {
 
 // ---------- small helpers ----------
 
-function toBase64(bytes: Uint8Array): string {
+export function toBase64(bytes: Uint8Array): string {
   let text = ''
   for (const byte of bytes) text += String.fromCharCode(byte)
   return btoa(text)
 }
 
-function fromBase64(text: string): Uint8Array<ArrayBuffer> {
+export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   const raw = atob(text)
   const bytes = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
   return bytes
 }
 
-async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
+export async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
     'deriveKey',
   ])
@@ -94,10 +94,16 @@ export async function readAllData(): Promise<BackupPayload> {
 export async function createEncryptedBackup(password: string): Promise<BackupFile> {
   if (password.length < MIN_PASSWORD_LENGTH) throw new FinanceError('PASSWORD_TOO_SHORT')
 
-  const payload = await readAllData()
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  const iv = crypto.getRandomValues(new Uint8Array(12))
   const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
+  return createBackupWithKey(key, toBase64(salt), PBKDF2_ITERATIONS)
+}
+
+// Same as above, with a key that was already made from the password
+// (used by the automatic Google Drive backup, which keeps only the key, never the password).
+export async function createBackupWithKey(key: CryptoKey, salt: string, iterations: number): Promise<BackupFile> {
+  const payload = await readAllData()
+  const iv = crypto.getRandomValues(new Uint8Array(12))
   const plain = new TextEncoder().encode(JSON.stringify(payload))
   const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain))
 
@@ -106,7 +112,7 @@ export async function createEncryptedBackup(password: string): Promise<BackupFil
     formatVersion: BACKUP_FORMAT_VERSION,
     createdAt: payload.exportedAt,
     appSchemaVersion: payload.schemaVersion,
-    kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: PBKDF2_ITERATIONS, salt: toBase64(salt) },
+    kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations, salt },
     cipher: { name: 'AES-GCM', iv: toBase64(iv) },
     data: toBase64(locked),
   }
