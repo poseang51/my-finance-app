@@ -1,0 +1,19 @@
+import type Dexie from 'dexie'
+import { SCHEMA_V1 } from './schema'
+
+// All schema versions, oldest first.
+//
+// When the app starts, Dexie compares the version saved in the browser with the
+// newest version here, and runs every missing upgrade in order. Your data is kept.
+//
+// Example for the future (do NOT add it now):
+//   db.version(2)
+//     .stores({ ...SCHEMA_V1, accounts: 'id, currency, type, status, sortOrder, bankName' })
+//     .upgrade(async (tx) => {
+//       await tx.table('accounts').toCollection().modify((account) => {
+//         account.bankName = ''
+//       })
+//     })
+export function applyMigrations(db: Dexie): void {
+  db.version(1).stores(SCHEMA_V1)
+}

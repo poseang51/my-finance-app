@@ -1,0 +1,26 @@
+// Database name and table definitions (indexes) for each schema version.
+//
+// How to read a Dexie schema string:
+//   'id, currency, status'
+//    ^ first item = primary key
+//        ^ the rest = indexes (fields we can search and sort by quickly)
+//   '[accountId+transactionDate]' = compound index (search by both together)
+//
+// Only list fields you need to search by. Other fields are still saved.
+// IMPORTANT: never edit an old version. To change the schema, add a new version.
+
+export const DB_NAME = 'MyFinanceDB'
+
+export const SCHEMA_V1 = {
+  accounts: 'id, currency, type, status, sortOrder',
+  categories: 'id, type, status, sortOrder',
+  transactions:
+    'id, type, accountId, categoryId, currency, transactionDate, destinationAccountId, transferGroupId, [accountId+transactionDate], [currency+transactionDate]',
+  budgets: 'id, month, categoryId, currency, [month+currency]',
+  savings_goals: 'id, currency, status',
+  savings_contributions: 'id, goalId, contributionDate',
+  settings: 'key',
+  app_metadata: 'key',
+}
+
+export const CURRENT_SCHEMA_VERSION = 1

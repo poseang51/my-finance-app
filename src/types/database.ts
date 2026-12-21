@@ -1,0 +1,125 @@
+import type { Currency } from './finance'
+
+// ============================================================
+// Database record types for MyFinanceDB (Dexie / IndexedDB).
+//
+// Rules:
+// - Every id is a random UUID string (safe for backup and restore).
+// - Money is an integer in minor units: USD = cents, KHR = whole riel.
+// - Dates without time ("2026-12-21") use the local calendar day.
+// - Timestamps (createdAt, updatedAt) are ISO strings ("2026-12-21T05:30:00.000Z").
+// - Account balances are NOT stored. They are calculated from transactions.
+// ============================================================
+
+export type ISODate = string // "YYYY-MM-DD" (local day)
+export type ISODateTime = string // full ISO timestamp
+export type YearMonth = string // "YYYY-MM"
+
+export type RecordStatus = 'active' | 'archived'
+
+// ---------- accounts ----------
+
+export type AccountType = 'cash' | 'bank' | 'ewallet' | 'other'
+
+export type Account = {
+  id: string
+  name: string
+  type: AccountType
+  currency: Currency // each account has exactly one currency
+  openingBalanceMinor: number // balance before the first transaction
+  description: string
+  status: RecordStatus // archived accounts are hidden but keep their history
+  sortOrder: number
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+// ---------- categories ----------
+
+export type CategoryType = 'income' | 'expense'
+
+export type Category = {
+  id: string
+  type: CategoryType
+  nameEn: string
+  nameKm: string
+  icon: string // Lucide icon name, e.g. "Utensils"
+  color: string // hex color, e.g. "#f97316"
+  isDefault: boolean // created by the app on first start
+  status: RecordStatus
+  sortOrder: number
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+// ---------- transactions ----------
+
+export type TransactionType = 'income' | 'expense' | 'transfer'
+
+export type Transaction = {
+  id: string
+  type: TransactionType
+  accountId: string // income/expense: the account; transfer: the SOURCE account
+  categoryId: string | null // null for transfers
+  amountMinor: number // always positive; the type decides + or -
+  currency: Currency // must match the account's currency
+  transactionDate: ISODate
+  note: string
+  // Transfer fields (null for income and expense)
+  destinationAccountId: string | null
+  destinationAmountMinor: number | null // amount received (can differ if currencies differ)
+  destinationCurrency: Currency | null
+  exchangeRate: number | null // only for USD <-> KHR transfers, e.g. 4100 riel per dollar
+  transferGroupId: string | null
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+// ---------- budgets ----------
+
+export type Budget = {
+  id: string
+  month: YearMonth // e.g. "2026-12"
+  categoryId: string | null // null = overall monthly budget
+  currency: Currency
+  amountMinor: number
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+// ---------- savings ----------
+
+export type SavingsGoal = {
+  id: string
+  name: string
+  currency: Currency
+  targetAmountMinor: number
+  targetDate: ISODate | null
+  icon: string
+  color: string
+  status: RecordStatus
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+export type SavingsContribution = {
+  id: string
+  goalId: string
+  amountMinor: number // same currency as the goal
+  contributionDate: ISODate
+  note: string
+  createdAt: ISODateTime
+}
+
+// ---------- key/value tables ----------
+
+export type SettingRecord = {
+  key: string // e.g. "defaultCurrency"
+  value: unknown
+  updatedAt: ISODateTime
+}
+
+export type AppMetadataRecord = {
+  key: string // e.g. "createdAt", "lastBackupAt"
+  value: string
+}

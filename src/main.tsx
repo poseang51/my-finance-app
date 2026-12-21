@@ -5,6 +5,12 @@ import '@fontsource-variable/noto-sans-khmer'
 import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './contexts/LanguageProvider.tsx'
+import { openDatabase } from './database/openDatabase.ts'
+
+// Open the local database (IndexedDB). An error is shown in the Console if it fails.
+openDatabase().catch((error: unknown) => {
+  console.error('Could not open MyFinanceDB:', error)
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
