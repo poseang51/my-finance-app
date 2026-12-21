@@ -65,10 +65,11 @@ export function buildTransactionsCsv(
   return [header.map(cell).join(','), ...rows].join('\r\n')
 }
 
-// Save text as a file. The "\uFEFF" mark tells Excel the file is UTF-8,
-// so Khmer text is shown correctly.
+// Save text as a file. For CSV, the "\uFEFF" mark tells Excel the file is UTF-8,
+// so Khmer text is shown correctly. Other files (JSON) are saved without it.
 export function downloadTextFile(fileName: string, text: string, type = 'text/csv;charset=utf-8'): void {
-  const blob = new Blob(['\uFEFF', text], { type })
+  const parts = type.startsWith('text/csv') ? ['\uFEFF', text] : [text]
+  const blob = new Blob(parts, { type })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

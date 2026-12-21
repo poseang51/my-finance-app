@@ -16,6 +16,11 @@ export type FinanceErrorCode =
   | 'GOAL_NOT_FOUND'
   | 'GOAL_HAS_CONTRIBUTIONS'
   | 'WITHDRAW_TOO_MUCH'
+  | 'PASSWORD_TOO_SHORT'
+  | 'PASSWORD_MISMATCH'
+  | 'BACKUP_INVALID'
+  | 'BACKUP_TOO_NEW'
+  | 'BACKUP_WRONG_PASSWORD'
 
 export class FinanceError extends Error {
   readonly code: FinanceErrorCode

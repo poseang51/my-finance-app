@@ -18,6 +18,11 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   GOAL_NOT_FOUND: 'goalNotFound',
   GOAL_HAS_CONTRIBUTIONS: 'goalHasContributions',
   WITHDRAW_TOO_MUCH: 'withdrawTooMuch',
+  PASSWORD_TOO_SHORT: 'passwordTooShort',
+  PASSWORD_MISMATCH: 'passwordMismatch',
+  BACKUP_INVALID: 'backupInvalid',
+  BACKUP_TOO_NEW: 'backupTooNew',
+  BACKUP_WRONG_PASSWORD: 'backupWrongPassword',
 }
 
 // Turns any error into a message in the current language.
