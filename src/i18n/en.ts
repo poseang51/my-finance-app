@@ -5,10 +5,25 @@ export const en = {
   app: {
     name: 'MY FINANCE APP',
     tagline: 'Personal Finance Manager',
+    version: 'Version',
+    offlineReady: 'Works offline',
   },
   language: {
     label: 'Language',
     switchTo: 'ភាសាខ្មែរ',
+  },
+  nav: {
+    mainMenu: 'Main menu',
+    dashboard: 'Dashboard',
+    transactions: 'Transactions',
+    transfer: 'Transfer',
+    accounts: 'Accounts',
+    categories: 'Categories',
+    budgets: 'Budgets',
+    savings: 'Savings Goals',
+    reports: 'Reports',
+    backup: 'Backup & Restore',
+    settings: 'Settings',
   },
   welcome: {
     eyebrow: 'Personal Finance Management',
@@ -25,12 +40,14 @@ export const en = {
     totalExpenses: 'Total Expenses',
     netSavings: 'Net Savings',
   },
-  setup: {
-    title: 'Development Environment Setup',
-    subtitle: 'Phase 2 – Development Environment',
+  comingSoon: {
+    title: 'This page is being built',
+    description: 'We will build this page in',
+    backToDashboard: 'Back to Dashboard',
   },
-  footer: {
-    builtWith: 'Built with React, TypeScript, Vite & Tailwind CSS',
+  notFound: {
+    title: 'Page not found',
+    description: 'The page you are looking for does not exist.',
   },
 }
 

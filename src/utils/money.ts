@@ -1,0 +1,22 @@
+// Money helpers.
+// Money is always stored as integer "minor units":
+//   USD -> cents       (1250 = $12.50)
+//   KHR -> whole riel  (40000 = ៛40,000)
+// Never add USD and KHR together without an explicit exchange rate.
+
+const usdFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+})
+
+const khrFormatter = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 0,
+})
+
+export function formatUsd(cents: number): string {
+  return usdFormatter.format(cents / 100)
+}
+
+export function formatKhr(riel: number): string {
+  return `៛${khrFormatter.format(riel)}`
+}

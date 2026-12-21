@@ -1,0 +1,36 @@
+import { Languages, Wallet } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { useLanguage } from '../../hooks/useLanguage'
+import { findNavItem } from './navItems'
+
+// Top header: shows the current page title and the language button.
+export function Header() {
+  const { t, toggleLanguage } = useLanguage()
+  const { pathname } = useLocation()
+  const current = findNavItem(pathname)
+  const title = current ? t.nav[current.labelKey] : t.app.name
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Small logo, only on screens without the sidebar */}
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy text-white lg:hidden">
+            <Wallet className="h-5 w-5" />
+          </div>
+          <h1 className="truncate text-lg font-semibold">{title}</h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label={t.language.label}
+          className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Languages className="h-4 w-4" />
+          {t.language.switchTo}
+        </button>
+      </div>
+    </header>
+  )
+}

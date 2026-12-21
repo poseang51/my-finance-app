@@ -7,10 +7,25 @@ export const km: Translations = {
   app: {
     name: 'MY FINANCE APP',
     tagline: 'កម្មវិធីគ្រប់គ្រងហិរញ្ញវត្ថុផ្ទាល់ខ្លួន',
+    version: 'កំណែ',
+    offlineReady: 'ដំណើរការដោយគ្មានអ៊ីនធឺណិត',
   },
   language: {
     label: 'ភាសា',
     switchTo: 'English',
+  },
+  nav: {
+    mainMenu: 'ម៉ឺនុយមេ',
+    dashboard: 'ផ្ទាំងគ្រប់គ្រង',
+    transactions: 'ប្រតិបត្តិការ',
+    transfer: 'ផ្ទេរប្រាក់',
+    accounts: 'គណនី',
+    categories: 'ប្រភេទ',
+    budgets: 'ថវិកា',
+    savings: 'គោលដៅសន្សំ',
+    reports: 'របាយការណ៍',
+    backup: 'បម្រុងទុក និងស្ដារ',
+    settings: 'ការកំណត់',
   },
   welcome: {
     eyebrow: 'ការគ្រប់គ្រងហិរញ្ញវត្ថុផ្ទាល់ខ្លួន',
@@ -27,11 +42,13 @@ export const km: Translations = {
     totalExpenses: 'ចំណាយសរុប',
     netSavings: 'សន្សំសុទ្ធ',
   },
-  setup: {
-    title: 'ការរៀបចំ Development Environment',
-    subtitle: 'Phase 2 – Development Environment',
+  comingSoon: {
+    title: 'ទំព័រនេះកំពុងត្រូវបានបង្កើត',
+    description: 'យើងនឹងបង្កើតទំព័រនេះនៅ',
+    backToDashboard: 'ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង',
   },
-  footer: {
-    builtWith: 'បង្កើតដោយ React, TypeScript, Vite និង Tailwind CSS',
+  notFound: {
+    title: 'រកមិនឃើញទំព័រ',
+    description: 'ទំព័រដែលអ្នកកំពុងស្វែងរកមិនមានទេ។',
   },
 }
