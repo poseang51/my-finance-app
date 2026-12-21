@@ -5,6 +5,7 @@ import '@fontsource-variable/noto-sans-khmer'
 import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './contexts/LanguageProvider.tsx'
+import { LockProvider } from './contexts/LockProvider.tsx'
 import { openDatabase } from './database/openDatabase.ts'
 
 // Open the local database (IndexedDB). An error is shown in the Console if it fails.
@@ -15,7 +16,9 @@ openDatabase().catch((error: unknown) => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
-      <App />
+      <LockProvider>
+        <App />
+      </LockProvider>
     </LanguageProvider>
   </StrictMode>,
 )

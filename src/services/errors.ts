@@ -21,6 +21,9 @@ export type FinanceErrorCode =
   | 'BACKUP_INVALID'
   | 'BACKUP_TOO_NEW'
   | 'BACKUP_WRONG_PASSWORD'
+  | 'PIN_INVALID'
+  | 'PIN_MISMATCH'
+  | 'PIN_WRONG'
 
 export class FinanceError extends Error {
   readonly code: FinanceErrorCode

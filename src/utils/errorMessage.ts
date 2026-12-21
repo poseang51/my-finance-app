@@ -23,6 +23,9 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   BACKUP_INVALID: 'backupInvalid',
   BACKUP_TOO_NEW: 'backupTooNew',
   BACKUP_WRONG_PASSWORD: 'backupWrongPassword',
+  PIN_INVALID: 'pinInvalid',
+  PIN_MISMATCH: 'pinMismatch',
+  PIN_WRONG: 'pinWrong',
 }
 
 // Turns any error into a message in the current language.

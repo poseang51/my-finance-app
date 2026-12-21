@@ -98,11 +98,24 @@ export type AppSettings = {
   // Riel per 1 US dollar, used only when YOU type it for a USD <-> KHR transfer.
   // null = not set. The app never converts money by itself.
   exchangeRateKhrPerUsd: number | null
+  // PIN lock (Phase 8.3). Only a salted PBKDF2 hash is stored, never the PIN itself.
+  // null = no PIN.
+  pinLock: PinLockRecord | null
+  // Lock the app after this many minutes without use. 0 = never.
+  autoLockMinutes: number
+}
+
+export type PinLockRecord = {
+  salt: string // base64
+  hash: string // base64
+  iterations: number
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   defaultCurrency: 'USD',
   exchangeRateKhrPerUsd: null,
+  pinLock: null,
+  autoLockMinutes: 5,
 }
 
 const SEEDED_KEY = 'defaultsSeededAt'

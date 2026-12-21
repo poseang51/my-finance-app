@@ -12,6 +12,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { EditTransactionPage } from './pages/Transactions/EditTransactionPage'
 import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
 import { BackupPage } from './pages/Backup/BackupPage'
+import { SettingsPage } from './pages/Settings/SettingsPage'
 import { ReportsPage } from './pages/Reports/ReportsPage'
 import { GoalDetailPage } from './pages/Savings/GoalDetailPage'
 import { GoalFormPage } from './pages/Savings/GoalFormPage'
@@ -25,6 +26,7 @@ import { TransferPage } from './pages/Transfer/TransferPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/settings', element: <SettingsPage /> },
   { path: '/backup', element: <BackupPage /> },
   { path: '/reports', element: <ReportsPage /> },
   { path: '/savings', element: <SavingsPage /> },

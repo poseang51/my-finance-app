@@ -1,11 +1,13 @@
-import { Languages, Wallet } from 'lucide-react'
+import { Languages, Lock, Wallet } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
+import { useLock } from '../../hooks/useLock'
 import { findNavItem } from './navItems'
 
 // Top header: shows the current page title and the language button.
 export function Header() {
   const { t, toggleLanguage } = useLanguage()
+  const { pinEnabled, lock } = useLock()
   const { pathname } = useLocation()
   const current = findNavItem(pathname)
   // Pages whose URL contains an id (or is not in the menu) get their title here.
@@ -35,15 +37,28 @@ export function Header() {
           <h1 className="truncate text-lg font-semibold">{title}</h1>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleLanguage}
-          aria-label={t.language.label}
-          className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
-        >
-          <Languages className="h-4 w-4" />
-          {t.language.switchTo}
-        </button>
+        <div className="flex shrink-0 items-center gap-2 print:hidden">
+          {pinEnabled && (
+            <button
+              type="button"
+              onClick={lock}
+              aria-label={t.security.lockNow}
+              title={t.security.lockNow}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-primary hover:text-primary"
+            >
+              <Lock className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={t.language.label}
+            className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
+          >
+            <Languages className="h-4 w-4" />
+            {t.language.switchTo}
+          </button>
+        </div>
       </div>
     </header>
   )
