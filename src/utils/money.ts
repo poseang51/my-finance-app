@@ -66,6 +66,15 @@ export function parseBalanceInput(text: string, currency: Currency): number | nu
   return negative ? -amount : amount
 }
 
+// An exchange rate typed by the user (riel per 1 dollar), e.g. "4100" or "4,100.5".
+// Returns null if it is not a number greater than 0.
+export function parseRateInput(text: string): number | null {
+  const clean = text.replace(/[\s,]/g, '')
+  if (!/^\d+(\.\d{1,4})?$/.test(clean)) return null
+  const rate = Number(clean)
+  return rate > 0 ? rate : null
+}
+
 // The opposite: minor units -> text for an input box (1250 -> "12.50", 40000 -> "40000").
 export function amountToInput(amountMinor: number, currency: Currency): string {
   if (currency === 'KHR') return String(amountMinor)

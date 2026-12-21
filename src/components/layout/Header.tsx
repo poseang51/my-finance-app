@@ -11,6 +11,7 @@ export function Header() {
   // Pages whose URL contains an id (or is not in the menu) get their title here.
   const otherTitles: [RegExp, string][] = [
     [/^\/transactions\/[^/]+\/edit$/, t.transactions.editTitle],
+    [/^\/transfer\/[^/]+\/edit$/, t.transfer.editTitle],
     [/^\/accounts\/new$/, t.accounts.newTitle],
     [/^\/accounts\/[^/]+\/edit$/, t.accounts.editTitle],
   ]

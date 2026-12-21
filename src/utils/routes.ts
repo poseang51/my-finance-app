@@ -1,6 +1,8 @@
 import type { Transaction } from '../types/database'
 
-// Where to edit a transaction. Transfers get their own edit form in Step 5.4.
-export function editTransactionPath(transaction: Transaction): string | undefined {
-  return transaction.type === 'transfer' ? undefined : `/transactions/${transaction.id}/edit`
+// Where to edit a transaction. Transfers have their own form.
+export function editTransactionPath(transaction: Transaction): string {
+  return transaction.type === 'transfer'
+    ? `/transfer/${transaction.id}/edit`
+    : `/transactions/${transaction.id}/edit`
 }

@@ -9,6 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { EditTransactionPage } from './pages/Transactions/EditTransactionPage'
 import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
 import { TransactionsPage } from './pages/Transactions/TransactionsPage'
+import { TransferPage } from './pages/Transfer/TransferPage'
 
 // Hash URLs look like  /#/accounts
 // They work on GitHub Pages and offline, because the browser never asks
@@ -16,6 +17,8 @@ import { TransactionsPage } from './pages/Transactions/TransactionsPage'
 
 // Pages that are already built.
 const builtPages = [
+  { path: '/transfer', element: <TransferPage /> },
+  { path: '/transfer/:id/edit', element: <TransferPage /> },
   { path: '/accounts', element: <AccountsPage /> },
   { path: '/accounts/new', element: <AccountFormPage /> },
   { path: '/accounts/:id/edit', element: <AccountFormPage /> },
