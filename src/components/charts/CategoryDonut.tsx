@@ -18,7 +18,9 @@ type CategoryDonutProps = {
 // A ring chart: each slice is one category, using the category's own color.
 export function CategoryDonut({ data, currency, centerLabel, centerValue }: CategoryDonutProps) {
   return (
-    <div className="relative h-64 w-full">
+    // A fixed square size keeps the total exactly in the middle of the ring,
+    // also when printing (the page width changes, but the ring does not).
+    <div className="relative mx-auto h-64 w-64">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie

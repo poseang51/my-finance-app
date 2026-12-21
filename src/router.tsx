@@ -1,24 +1,26 @@
 import { createHashRouter } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
 import { allPages } from './components/layout/navItems'
-import { AccountFormPage } from './pages/Accounts/AccountFormPage'
-import { AccountsPage } from './pages/Accounts/AccountsPage'
-import { BudgetsPage } from './pages/Budgets/BudgetsPage'
-import { CategoriesPage } from './pages/Categories/CategoriesPage'
-import { CategoryFormPage } from './pages/Categories/CategoryFormPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
-import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { EditTransactionPage } from './pages/Transactions/EditTransactionPage'
-import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
-import { BackupPage } from './pages/Backup/BackupPage'
-import { SettingsPage } from './pages/Settings/SettingsPage'
-import { ReportsPage } from './pages/Reports/ReportsPage'
-import { GoalDetailPage } from './pages/Savings/GoalDetailPage'
-import { GoalFormPage } from './pages/Savings/GoalFormPage'
-import { SavingsPage } from './pages/Savings/SavingsPage'
-import { TransactionsPage } from './pages/Transactions/TransactionsPage'
-import { TransferPage } from './pages/Transfer/TransferPage'
+import {
+  AccountFormPage,
+  AccountsPage,
+  BackupPage,
+  BudgetsPage,
+  CategoriesPage,
+  CategoryFormPage,
+  DashboardPage,
+  EditTransactionPage,
+  GoalDetailPage,
+  GoalFormPage,
+  ReportsPage,
+  SavingsPage,
+  SettingsPage,
+  TransactionFormPage,
+  TransactionsPage,
+  TransferPage,
+} from './pages/lazyPages'
 
 // Hash URLs look like  /#/accounts
 // They work on GitHub Pages and offline, because the browser never asks

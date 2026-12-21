@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import { BackupReminder } from '../backup/BackupReminder'
 import { Header } from './Header'
@@ -16,7 +17,16 @@ export function AppLayout() {
         {/* pb-28 leaves room for the mobile bottom bar so it never covers content */}
         <main className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8 print:p-0">
           <BackupReminder />
-          <Outlet />
+          {/* While a page is being loaded the first time, show a small spinner */}
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-20" aria-busy="true">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <MobileNav />
