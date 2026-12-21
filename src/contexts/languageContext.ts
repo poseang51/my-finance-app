@@ -9,4 +9,4 @@ export type LanguageContextValue = {
 }
 
 // null means "used outside of <LanguageProvider>", which useLanguage() reports as an error.
-export const LanguageContext = createContext<LanguageContextValue | null>(null)
+export const LanguageContext = createContext<LanguageContextValue | null>(null) 

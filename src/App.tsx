@@ -4,18 +4,20 @@ import {
   CheckCircle2,
   Circle,
   Landmark,
+  Languages,
   PiggyBank,
   ShieldCheck,
   Wallet,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
+import { useLanguage } from './hooks/useLanguage'
+import type { Translations } from './i18n'
 
 // ---------- Types ----------
 
 type SummaryCard = {
-  titleKm: string
-  titleEn: string
+  titleKey: keyof Translations['summary'] // which translation to show as the title
   icon: LucideIcon
   iconClass: string
   usdMinor: number // USD in cents
@@ -32,32 +34,28 @@ type SetupStep = {
 
 const summaryCards: SummaryCard[] = [
   {
-    titleKm: 'សមតុល្យសរុប',
-    titleEn: 'Total Balance',
+    titleKey: 'totalBalance',
     icon: Landmark,
     iconClass: 'bg-primary/10 text-primary',
     usdMinor: 0,
     khrMinor: 0,
   },
   {
-    titleKm: 'ចំណូលសរុប',
-    titleEn: 'Total Income',
+    titleKey: 'totalIncome',
     icon: ArrowUpRight,
     iconClass: 'bg-success/10 text-success',
     usdMinor: 0,
     khrMinor: 0,
   },
   {
-    titleKm: 'ចំណាយសរុប',
-    titleEn: 'Total Expenses',
+    titleKey: 'totalExpenses',
     icon: ArrowDownRight,
     iconClass: 'bg-red-500/10 text-red-600',
     usdMinor: 0,
     khrMinor: 0,
   },
   {
-    titleKm: 'សន្សំសុទ្ធ',
-    titleEn: 'Net Savings',
+    titleKey: 'netSavings',
     icon: PiggyBank,
     iconClass: 'bg-warning/15 text-amber-600',
     usdMinor: 0,
@@ -96,46 +94,53 @@ function formatKhr(riel: number): string {
 // ---------- Component ----------
 
 function App() {
+  const { t, toggleLanguage } = useLanguage()
+
   return (
     <div className="min-h-screen">
       {/* Top header */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white">
               <Wallet className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-base font-bold tracking-tight">MY FINANCE APP</p>
-              <p className="text-xs text-slate-500">កម្មវិធីគ្រប់គ្រងហិរញ្ញវត្ថុផ្ទាល់ខ្លួន</p>
+              <p className="text-base font-bold tracking-tight">{t.app.name}</p>
+              <p className="text-xs text-slate-500">{t.app.tagline}</p>
             </div>
           </div>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-            v0.1.0
-          </span>
+
+          {/* Language switch button */}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={t.language.label}
+            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Languages className="h-4 w-4" />
+            {t.language.switchTo}
+          </button>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {/* Welcome banner */}
         <section className="overflow-hidden rounded-2xl bg-linear-to-br from-navy to-primary p-6 text-white shadow-lg sm:p-8">
-          <p className="text-sm font-medium text-blue-200">Personal Finance Management</p>
-          <h1 className="mt-2 text-2xl font-bold leading-snug sm:text-3xl">
-            សូមស្វាគមន៍មកកាន់ MY FINANCE APP
-          </h1>
+          <p className="text-sm font-medium text-blue-200">{t.welcome.eyebrow}</p>
+          <h1 className="mt-2 text-2xl font-bold leading-snug sm:text-3xl">{t.welcome.title}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
-            កត់ត្រាចំណូល ចំណាយ និងតាមដានសមតុល្យប្រចាំថ្ងៃ ជាប្រាក់ដុល្លារ (USD) និងប្រាក់រៀល (KHR)។
-            ទិន្នន័យទាំងអស់រក្សាទុកនៅលើឧបករណ៍របស់អ្នកតែប៉ុណ្ណោះ។
+            {t.welcome.description}
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium">
             <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-              <WifiOff className="h-3.5 w-3.5" /> Offline-first
+              <WifiOff className="h-3.5 w-3.5" /> {t.welcome.offlineFirst}
             </span>
             <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-              <ShieldCheck className="h-3.5 w-3.5" /> Data stays on this device
+              <ShieldCheck className="h-3.5 w-3.5" /> {t.welcome.dataOnDevice}
             </span>
             <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-              <Landmark className="h-3.5 w-3.5" /> USD + KHR
+              <Landmark className="h-3.5 w-3.5" /> {t.welcome.currencies}
             </span>
           </div>
         </section>
@@ -146,14 +151,11 @@ function App() {
             const Icon = card.icon
             return (
               <article
-                key={card.titleEn}
+                key={card.titleKey}
                 className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">{card.titleKm}</p>
-                    <p className="text-xs text-slate-500">{card.titleEn}</p>
-                  </div>
+                  <p className="text-sm font-semibold">{t.summary[card.titleKey]}</p>
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-lg ${card.iconClass}`}
                   >
@@ -173,8 +175,8 @@ function App() {
 
         {/* Setup progress */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-base font-semibold">ការរៀបចំ Development Environment</h2>
-          <p className="text-xs text-slate-500">Phase 2 – Development Environment</p>
+          <h2 className="text-base font-semibold">{t.setup.title}</h2>
+          <p className="text-xs text-slate-500">{t.setup.subtitle}</p>
           <ul className="mt-4 space-y-3">
             {setupSteps.map((step) => (
               <li key={step.label} className="flex items-center gap-3 text-sm">
@@ -191,7 +193,7 @@ function App() {
       </main>
 
       <footer className="pb-8 text-center text-xs text-slate-400">
-        MY FINANCE APP · Built with React, TypeScript, Vite &amp; Tailwind CSS
+        {t.app.name} · {t.footer.builtWith}
       </footer>
     </div>
   )
