@@ -1,5 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDownUp, Info } from 'lucide-react'
+import {
+  ArrowDownUp,
+  ArrowRight,
+  Banknote,
+  ChevronDown,
+  Info,
+  Landmark,
+  Send,
+  Smartphone,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '../../database/db'
@@ -8,7 +19,8 @@ import { useLanguage } from '../../hooks/useLanguage'
 import { calculateBalances } from '../../services/balanceService'
 import { getSetting, setSetting } from '../../services/settingsService'
 import { createTransfer, deleteTransaction, updateTransfer } from '../../services/transactionService'
-import type { Transaction } from '../../types/database'
+import type { Account, AccountType, Transaction } from '../../types/database'
+import type { Currency } from '../../types/finance'
 import { toISODate } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
 import {
@@ -155,74 +167,56 @@ function TransferForm({ transfer, savedRate }: TransferFormProps) {
     )
   }
 
-  const accountOptions = activeAccounts.map((account) => (
-    <option key={account.id} value={account.id}>
-      {account.name} · {formatMoney(balances.get(account.id) ?? 0, account.currency)}
-    </option>
-  ))
+
+  const fromBalance = from ? (balances.get(from.id) ?? 0) : 0
+  const toBalance = to ? (balances.get(to.id) ?? 0) : 0
+  const overBalance = from !== null && amountMinor !== null && amountMinor > fromBalance
+  const symbol = from?.currency === 'KHR' ? '៛' : '$'
+  const quickAmounts = from ? QUICK_AMOUNTS[from.currency] : []
+  const card = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6'
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-    >
-      {/* From / swap / To */}
-      <div>
-        <label htmlFor="from" className={labelClass}>
-          {t.transfer.from}
-        </label>
-        <select
+    <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-2xl space-y-4">
+      {/* 1. From -> To */}
+      <section className={card}>
+        <AccountPicker
           id="from"
-          value={from?.id ?? ''}
-          onChange={(event) => setFromId(event.target.value)}
-          className={inputClass}
-        >
-          {accountOptions}
-        </select>
-      </div>
-
-      <div className="flex justify-center">
-        <button
-          type="button"
-          onClick={swap}
-          aria-label={t.transfer.swap}
-          title={t.transfer.swap}
-          className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-primary hover:text-primary"
-        >
-          <ArrowDownUp className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div>
-        <label htmlFor="to" className={labelClass}>
-          {t.transfer.to}
-        </label>
-        <select
+          label={t.transfer.from}
+          account={from}
+          balance={fromBalance}
+          accounts={activeAccounts}
+          balances={balances}
+          onChange={setFromId}
+        />
+        <div className="relative z-10 -my-2 flex justify-center">
+          <button
+            type="button"
+            onClick={swap}
+            aria-label={t.transfer.swap}
+            title={t.transfer.swap}
+            className="rounded-full border-4 border-white bg-primary p-2 text-white shadow-md transition hover:rotate-180 hover:bg-blue-700"
+          >
+            <ArrowDownUp className="h-5 w-5" />
+          </button>
+        </div>
+        <AccountPicker
           id="to"
-          value={to?.id ?? ''}
-          onChange={(event) => setToId(event.target.value)}
-          className={inputClass}
-        >
-          {activeAccounts
-            .filter((account) => account.id !== from?.id)
-            .map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.name} · {formatMoney(balances.get(account.id) ?? 0, account.currency)}
-              </option>
-            ))}
-        </select>
-      </div>
+          label={t.transfer.to}
+          account={to}
+          balance={toBalance}
+          accounts={activeAccounts.filter((account) => account.id !== from?.id)}
+          balances={balances}
+          onChange={setToId}
+        />
+      </section>
 
-      {/* Amount (in the source account's currency) */}
-      <div>
-        <label htmlFor="amount" className={labelClass}>
+      {/* 2. Amount, quick amounts, exchange rate, amount received */}
+      <section className={`${card} text-center`}>
+        <label htmlFor="amount" className="text-sm font-medium text-slate-500">
           {t.transfer.amount}
         </label>
-        <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-lg font-semibold text-slate-400">
-            {from?.currency === 'KHR' ? '៛' : '$'}
-          </span>
+        <div className="mt-2 flex items-center justify-center gap-1">
+          <span className="text-3xl font-bold text-slate-400">{symbol}</span>
           <input
             id="amount"
             inputMode={from?.currency === 'KHR' ? 'numeric' : 'decimal'}
@@ -230,41 +224,99 @@ function TransferForm({ transfer, savedRate }: TransferFormProps) {
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
             placeholder={from?.currency === 'KHR' ? '0' : '0.00'}
-            className={`${inputClass} pl-8 text-2xl font-bold tabular-nums`}
+            // The box grows with the number, so the $ / ៛ sign stays right next to it.
+            style={{ width: `${(amountText || (from?.currency === 'KHR' ? '0' : '0.00')).length + 0.5}ch` }}
+            className="max-w-full min-w-0 bg-transparent text-center text-4xl font-bold tabular-nums outline-none placeholder:text-slate-300"
           />
         </div>
-      </div>
 
-      {/* Exchange rate: only for USD <-> KHR */}
-      {needsRate && (
-        <div>
-          <label htmlFor="rate" className={labelClass}>
-            {t.transfer.rate}
-          </label>
-          <input
-            id="rate"
-            inputMode="decimal"
-            autoComplete="off"
-            value={rateText}
-            onChange={(event) => setRateText(event.target.value)}
-            placeholder="4100"
-            className={`${inputClass} tabular-nums`}
-          />
-          <p className="mt-1 text-xs text-slate-500">{t.transfer.rateHint}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {quickAmounts.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => from && setAmountText(amountToInput(value, from.currency))}
+              className="rounded-full border border-slate-200 px-3 py-1 text-sm font-medium text-slate-600 transition hover:border-primary hover:text-primary"
+            >
+              {from ? formatMoney(value, from.currency) : value}
+            </button>
+          ))}
+          {from && fromBalance > 0 && (
+            <button
+              type="button"
+              onClick={() => setAmountText(amountToInput(fromBalance, from.currency))}
+              className="rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
+            >
+              {t.transfer.all}
+            </button>
+          )}
         </div>
-      )}
 
-      {/* Preview of the amount received */}
-      {to && (
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-xs text-slate-500">{t.transfer.received}</p>
-          <p className="text-xl font-bold tabular-nums">
-            {receivedMinor !== null ? formatMoney(receivedMinor, to.currency) : '—'}
+        {overBalance && from && (
+          <p className="mt-3 rounded-lg bg-warning/15 px-3 py-2 text-xs text-amber-800">
+            {t.transfer.overBalance
+              .replace('{amount}', formatMoney(fromBalance, from.currency))
+              .replace('{account}', from.name)}
           </p>
-        </div>
+        )}
+
+        {/* Exchange rate: only for USD <-> KHR */}
+        {needsRate && (
+          <div className="mt-5 rounded-xl bg-slate-50 p-3">
+            <label htmlFor="rate" className="flex items-center justify-center gap-2 text-sm font-medium text-slate-600">
+              <span>$1 =</span>
+              <span>៛</span>
+              <input
+                id="rate"
+                inputMode="decimal"
+                autoComplete="off"
+                value={rateText}
+                onChange={(event) => setRateText(event.target.value)}
+                placeholder="4100"
+                aria-label={t.transfer.rate}
+                className="w-28 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center text-base font-semibold tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <p className="mt-2 text-xs text-slate-500">{t.transfer.rateHint}</p>
+          </div>
+        )}
+
+        {to && (
+          <div className="mt-5 border-t border-dashed border-slate-200 pt-4">
+            <p className="text-sm text-slate-500">{t.transfer.receives.replace('{account}', to.name)}</p>
+            <p className="mt-1 text-3xl font-bold tabular-nums text-success">
+              {receivedMinor !== null ? `+${formatMoney(receivedMinor, to.currency)}` : '—'}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* 3. Balances after the transfer */}
+      {from && to && amountMinor !== null && receivedMinor !== null && (
+        <section className={card}>
+          <h2 className="text-sm font-semibold text-slate-700">{t.transfer.after}</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            {[
+              { account: from, before: fromBalance, after: fromBalance - amountMinor },
+              { account: to, before: toBalance, after: toBalance + receivedMinor },
+            ].map(({ account, before, after }) => (
+              <div key={account.id} className="flex items-center justify-between gap-3">
+                <dt className="truncate text-slate-600">{account.name}</dt>
+                <dd className="flex items-center gap-2 tabular-nums">
+                  <span className="text-slate-400">{formatMoney(before, account.currency)}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                  <span className={`font-semibold ${after < 0 ? 'text-red-600' : ''}`}>
+                    {formatMoney(after, account.currency)}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* 4. Date and note */}
+      <section className={`${card} grid gap-4 sm:grid-cols-2`}>
         <div>
           <label htmlFor="date" className={labelClass}>
             {t.transactionForm.date}
@@ -289,9 +341,9 @@ function TransferForm({ transfer, savedRate }: TransferFormProps) {
             className={inputClass}
           />
         </div>
-      </div>
+      </section>
 
-      <p className="flex items-center gap-2 text-xs text-slate-500">
+      <p className="flex items-center justify-center gap-2 text-xs text-slate-500">
         <Info className="h-4 w-4 shrink-0" />
         {t.transfer.notCounted}
       </p>
@@ -322,11 +374,74 @@ function TransferForm({ transfer, savedRate }: TransferFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
         >
-          {saving ? t.transactionForm.saving : t.transactionForm.save}
+          <Send className="h-4 w-4" />
+          {saving ? t.transactionForm.saving : t.transfer.submit}
         </button>
       </div>
     </form>
+  )
+}
+
+// Quick amounts (minor units): $10 $20 $50 $100, ៛10,000 ៛20,000 ៛50,000 ៛100,000
+const QUICK_AMOUNTS: Record<Currency, number[]> = {
+  USD: [1000, 2000, 5000, 10000],
+  KHR: [10000, 20000, 50000, 100000],
+}
+
+const TYPE_ICONS: Record<AccountType, LucideIcon> = {
+  cash: Banknote,
+  bank: Landmark,
+  ewallet: Smartphone,
+  other: Wallet,
+}
+
+type AccountPickerProps = {
+  id: string
+  label: string
+  account: Account | null
+  balance: number
+  accounts: Account[]
+  balances: Map<string, number>
+  onChange: (id: string) => void
+}
+
+// A big account card. The real <select> lies invisibly on top of it, so tapping
+// the card opens the phone's normal account list.
+function AccountPicker({ id, label, account, balance, accounts, balances, onChange }: AccountPickerProps) {
+  const Icon = account ? TYPE_ICONS[account.type] : Wallet
+  return (
+    <div className="relative flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-primary has-[select:focus-visible]:border-primary has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-primary/20">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</p>
+        <p className="truncate font-semibold">{account?.name ?? '—'}</p>
+      </div>
+      {account && (
+        <div className="text-right">
+          <p className={`font-semibold tabular-nums ${balance < 0 ? 'text-red-600' : ''}`}>
+            {formatMoney(balance, account.currency)}
+          </p>
+          <p className="text-xs text-slate-500">{account.currency}</p>
+        </div>
+      )}
+      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+      <select
+        id={id}
+        aria-label={label}
+        value={account?.id ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      >
+        {accounts.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name} · {formatMoney(balances.get(option.id) ?? 0, option.currency)}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }
