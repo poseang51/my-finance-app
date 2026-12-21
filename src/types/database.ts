@@ -143,3 +143,19 @@ export type AppMetadataRecord = {
   key: string // e.g. "createdAt", "lastBackupAt"
   value: string
 }
+
+// ---------- sync between devices (schema v3) ----------
+
+// "This record was deleted", so the delete can reach the other devices too.
+export type SyncTombstone = {
+  key: string // "<table>:<id>", e.g. "transactions:5f1c…"
+  table: string
+  id: string
+  deletedAt: number // milliseconds since 1970 (Date.now())
+}
+
+// This device's sync connection (key/value). Never backed up and never synced.
+export type SyncStateRecord = {
+  key: string
+  value: unknown
+}

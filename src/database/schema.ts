@@ -29,4 +29,13 @@ export const SCHEMA_V2 = {
   recurring: 'id, active',
 }
 
-export const CURRENT_SCHEMA_VERSION = 2
+// Version 3 (Dec 2026): sync between devices.
+//   sync_deleted = which records were deleted (so the delete reaches the other devices)
+//   sync_state   = this device's sync connection (never backed up, never synced)
+export const SCHEMA_V3 = {
+  ...SCHEMA_V2,
+  sync_deleted: 'key',
+  sync_state: 'key',
+}
+
+export const CURRENT_SCHEMA_VERSION = 3

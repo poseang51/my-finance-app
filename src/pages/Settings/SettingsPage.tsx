@@ -1,16 +1,18 @@
-import { Database, Info, ShieldCheck, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { Cloud, Database, Info, ShieldCheck, SlidersHorizontal, type LucideIcon } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { PinSettingsCard } from '../../components/security/PinSettingsCard'
 import { AppearanceCard } from '../../components/settings/AppearanceCard'
 import { AppInfoCard } from '../../components/settings/AppInfoCard'
+import { SyncCard } from '../../components/settings/SyncCard'
 import { CurrencySettingsCard } from '../../components/settings/CurrencySettingsCard'
 import { BackupReminderCard, DeleteAllDataCard } from '../../components/settings/DataSettingsCards'
 import { useLanguage } from '../../hooks/useLanguage'
 
-type SettingsTab = 'general' | 'security' | 'data' | 'about'
+type SettingsTab = 'general' | 'sync' | 'security' | 'data' | 'about'
 
 const TABS: { id: SettingsTab; icon: LucideIcon }[] = [
   { id: 'general', icon: SlidersHorizontal },
+  { id: 'sync', icon: Cloud },
   { id: 'security', icon: ShieldCheck },
   { id: 'data', icon: Database },
   { id: 'about', icon: Info },
@@ -39,7 +41,7 @@ export function SettingsPage() {
               type="button"
               aria-current={selected ? 'page' : undefined}
               onClick={() => setSearchParams({ tab: id }, { replace: true })}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-xl last:col-span-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition ${
                 selected
                   ? 'bg-primary text-white shadow-sm'
                   : 'border border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary lg:border-transparent lg:bg-transparent'
@@ -59,6 +61,7 @@ export function SettingsPage() {
             <AppearanceCard />
           </>
         )}
+        {tab === 'sync' && <SyncCard />}
         {tab === 'security' && <PinSettingsCard />}
         {tab === 'data' && (
           <>

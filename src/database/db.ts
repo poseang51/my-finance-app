@@ -8,6 +8,8 @@ import type {
   SavingsContribution,
   SavingsGoal,
   SettingRecord,
+  SyncStateRecord,
+  SyncTombstone,
   Transaction,
 } from '../types/database'
 import { applyMigrations } from './migrations'
@@ -24,6 +26,8 @@ export type MyFinanceDB = Dexie & {
   settings: EntityTable<SettingRecord, 'key'>
   app_metadata: EntityTable<AppMetadataRecord, 'key'>
   recurring: EntityTable<RecurringRule, 'id'>
+  sync_deleted: EntityTable<SyncTombstone, 'key'>
+  sync_state: EntityTable<SyncStateRecord, 'key'>
 }
 
 // One shared database object for the whole app.

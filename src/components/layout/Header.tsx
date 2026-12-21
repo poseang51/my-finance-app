@@ -1,7 +1,8 @@
-import { Languages, Lock, Wallet } from 'lucide-react'
-import { useLocation } from 'react-router'
+import { Cloud, CloudAlert, Languages, Lock, RefreshCw, Wallet } from 'lucide-react'
+import { Link as RouterLink, useLocation } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useLock } from '../../hooks/useLock'
+import { useSyncStatus } from '../../hooks/useSyncStatus'
 import { findNavItem } from './navItems'
 
 // Top header: shows the current page title and the language button.
@@ -9,6 +10,9 @@ export function Header() {
   const { t, toggleLanguage } = useLanguage()
   const { pinEnabled, lock } = useLock()
   const { pathname } = useLocation()
+  const sync = useSyncStatus()
+  const SyncIcon = sync.syncing ? RefreshCw : sync.error ? CloudAlert : Cloud
+  const syncLabel = sync.syncing ? t.sync.syncing : sync.error ? t.sync.errors[sync.error] : t.sync.connected
   const current = findNavItem(pathname)
   // Pages whose URL contains an id (or is not in the menu) get their title here.
   const otherTitles: [RegExp, string][] = [
@@ -38,6 +42,19 @@ export function Header() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 print:hidden">
+          {/* Sync status (only when sync is on): blue = OK, spinning = syncing, amber = problem */}
+          {sync.connected && (
+            <RouterLink
+              to="/settings?tab=sync"
+              aria-label={syncLabel}
+              title={syncLabel}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition hover:border-primary ${
+                sync.error && !sync.syncing ? 'text-amber-600' : 'text-primary'
+              }`}
+            >
+              <SyncIcon className={`h-4 w-4 ${sync.syncing ? 'animate-spin' : ''}`} />
+            </RouterLink>
+          )}
           {pinEnabled && (
             <button
               type="button"

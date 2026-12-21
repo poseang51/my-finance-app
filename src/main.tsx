@@ -9,15 +9,21 @@ import { LockProvider } from './contexts/LockProvider.tsx'
 import { UpdatePrompt } from './components/pwa/UpdatePrompt.tsx'
 import { openDatabase } from './database/openDatabase.ts'
 import { applyTheme, watchSystemTheme } from './utils/theme.ts'
+import { installSyncHooks, startAutoSync } from './services/sync/syncService.ts'
 
 // Light or dark colors (index.html already did this once, before the app loaded).
 applyTheme()
 watchSystemTheme()
 
-// Open the local database (IndexedDB). An error is shown in the Console if it fails.
-openDatabase().catch((error: unknown) => {
-  console.error('Could not open MyFinanceDB:', error)
-})
+// Remember every change, so it can be synced to your other devices (if sync is on).
+installSyncHooks()
+
+// Open the local database (IndexedDB), then start syncing (only if you connected sync).
+openDatabase()
+  .then(() => startAutoSync())
+  .catch((error: unknown) => {
+    console.error('Could not open MyFinanceDB:', error)
+  })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
