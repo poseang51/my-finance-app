@@ -11,6 +11,7 @@ import { openDatabase } from './database/openDatabase.ts'
 import { applyTheme, watchSystemTheme } from './utils/theme.ts'
 import { installSyncHooks, startAutoSync } from './services/sync/syncService.ts'
 import { startDriveBackup } from './services/drive/driveBackupService.ts'
+import { WelcomeGate } from './components/welcome/WelcomeGate.tsx'
 
 // Light or dark colors (index.html already did this once, before the app loaded).
 applyTheme()
@@ -30,7 +31,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
       <LockProvider>
-        <App />
+        <WelcomeGate>
+          <App />
+        </WelcomeGate>
       </LockProvider>
       <UpdatePrompt />
     </LanguageProvider>

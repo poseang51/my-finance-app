@@ -386,6 +386,18 @@ export async function disconnectSync(): Promise<void> {
   setStatus({ connected: false, syncing: false, lastSyncAt: null, error: null })
 }
 
+// Sign out: send the last changes to GitHub first, then remove ALL data from this
+// device. Your data stays in your encrypted gist; sign in again to get it back.
+// If the last sync fails (e.g. no internet), nothing is removed.
+export async function signOutThisDevice(): Promise<void> {
+  await syncNow()
+  const after = getSyncStatus()
+  if (!after.connected) throw new SyncError('NOT_CONNECTED')
+  if (after.error) throw new SyncError(after.error)
+  await db.delete()
+  window.location.reload()
+}
+
 async function finishSync(when: string) {
   await db.sync_state.put({ key: 'lastSyncAt', value: when })
   setStatus({ connected: true, syncing: false, lastSyncAt: when, error: null })

@@ -323,7 +323,21 @@ export const en = {
       GOOGLE_ERROR: 'Could not reach Google Drive. Please try again later.',
     },
   },
-  sync: {    title: 'Sync between your devices',
+  signInScreen: {
+    tagline: 'Your money, on your devices, private.',
+    newUser: 'I am a new user',
+    newUserHint: 'Start with empty data on this device',
+    signIn: 'Sign in',
+    signInHint: 'I already use the app on another device (Sync)',
+    privacy: 'Your data stays on your devices. Sync is encrypted with your own password.',
+    tokenHelp: 'Paste the GitHub token you use for Sync. No token on this device? Create one:',
+    passwordHelp: 'Type your sync password. Your data will be downloaded and unlocked on this device.',
+    noAccount:
+      'No synced data was found for this GitHub account. Choose "I am a new user", then turn on Sync in Settings.',
+    signingIn: 'Signing in…',
+  },
+  sync: {
+    title: 'Sync between your devices',
     subtitle: 'Laptop, iPhone and iPad show the same data',
     privacy:
       'Your data is encrypted on this device with your sync password before it is sent to a private (secret) gist in your own GitHub account. GitHub cannot read it. The password is never saved or sent.',
@@ -355,6 +369,9 @@ export const en = {
       'Syncs by itself when you open the app, a few seconds after each change, and every 5 minutes. Without internet the app works normally and syncs later. If the same item is changed on two devices, the newest change is kept.',
     syncNow: 'Sync now',
     disconnect: 'Turn off sync on this device',
+    signOut: 'Sign out of this device',
+    confirmSignOut:
+      'Sign out? Your last changes are synced first, then ALL data is removed from this device. It stays in your encrypted sync; sign in again with your token and sync password to get it back.',
     confirmDisconnect: 'Turn off sync on this device? The data stays on this device and on GitHub.',
     errors: {
       NOT_CONNECTED: 'Sync is not set up on this device.',
@@ -371,7 +388,8 @@ export const en = {
       GITHUB_ERROR: 'Could not reach GitHub. Please try again later.',
     },
   },
-  settingsTabs: {    general: 'General',
+  settingsTabs: {
+    general: 'General',
     security: 'Security & PIN',
     sync: 'Sync',
     data: 'Data',

@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Cloud, ExternalLink, Loader2, Lock, RefreshCw } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Cloud, ExternalLink, Loader2, Lock, LogOut, RefreshCw } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useSyncStatus } from '../../hooks/useSyncStatus'
@@ -7,6 +7,7 @@ import {
   countLocalTransactions,
   disconnectSync,
   hasSyncFile,
+  signOutThisDevice,
   startAutoSync,
   SyncError,
   syncNow,
@@ -77,6 +78,11 @@ export function SyncCard() {
     })
   }
 
+  function handleSignOut() {
+    if (!window.confirm(s.confirmSignOut)) return
+    void run(signOutThisDevice)
+  }
+
   function handleDisconnect() {
     if (!window.confirm(s.confirmDisconnect)) return
     void run(async () => {
@@ -125,6 +131,15 @@ export function SyncCard() {
             </button>
             <button type="button" disabled={busy} onClick={handleDisconnect} className={secondaryClass}>
               {s.disconnect}
+            </button>
+            <button
+              type="button"
+              disabled={busy || status.syncing}
+              onClick={handleSignOut}
+              className={`${secondaryClass} text-red-700! hover:bg-red-50`}
+            >
+              <LogOut className="h-4 w-4" />
+              {s.signOut}
             </button>
           </div>
         </div>
