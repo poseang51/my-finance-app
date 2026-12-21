@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative paths, so the same build works at any address,
+  // e.g. https://poseang51.github.io/my-finance-app/ on GitHub Pages.
+  base: './',
   build: {
     rolldownOptions: {
       output: {
