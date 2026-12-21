@@ -71,7 +71,7 @@ export function MobileNav() {
     <>
       <nav
         aria-label={t.nav.mainMenu}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
       >
         <div className="mx-auto flex h-16 max-w-lg items-stretch">
           {firstTab && renderTab(firstTab)}

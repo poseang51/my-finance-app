@@ -1,4 +1,4 @@
-import { Plus, ReceiptText, Search, Trash2, X } from 'lucide-react'
+import { Download, Plus, ReceiptText, Search, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -9,7 +9,8 @@ import { useLanguage } from '../../hooks/useLanguage'
 import { deleteTransaction, sortNewestFirst } from '../../services/transactionService'
 import type { Account, Category, Transaction, TransactionType } from '../../types/database'
 import { CURRENCIES } from '../../types/finance'
-import { formatShortDate } from '../../utils/date'
+import { buildTransactionsCsv, downloadTextFile } from '../../utils/csv'
+import { formatShortDate, toISODate } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { formatMoney } from '../../utils/money'
 import { editTransactionPath } from '../../utils/routes'
@@ -128,6 +129,12 @@ export function TransactionsPage() {
 
   const total = data.transactions.length
 
+  // Save the filtered list (in the order shown) as a CSV file.
+  function exportCsv() {
+    const csv = buildTransactionsCsv(filtered, categoryById, accountById, language, t)
+    downloadTextFile(`my-finance-transactions-${toISODate(new Date())}.csv`, csv)
+  }
+
   return (
     <div className="space-y-4">
       {/* Add buttons */}
@@ -146,6 +153,16 @@ export function TransactionsPage() {
           <Plus className="h-4 w-4" />
           {t.nav.addExpense}
         </RouterLink>
+        <button
+          type="button"
+          disabled={filtered.length === 0}
+          onClick={exportCsv}
+          title={t.csv.exportHint}
+          className="ml-auto flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary disabled:opacity-50"
+        >
+          <Download className="h-4 w-4" />
+          {t.csv.exportCsv}
+        </button>
       </div>
 
       {/* Filters */}

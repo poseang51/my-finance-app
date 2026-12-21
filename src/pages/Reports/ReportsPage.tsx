@@ -1,4 +1,13 @@
-import { ArrowDownRight, ArrowUpRight, ChartPie, Percent, Scale, type LucideIcon } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChartPie,
+  Download,
+  Percent,
+  Printer,
+  Scale,
+  type LucideIcon,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CategoryDonut } from '../../components/charts/CategoryDonut'
 import { IncomeExpenseChart } from '../../components/charts/IncomeExpenseChart'
@@ -10,14 +19,27 @@ import { useFinanceData } from '../../hooks/useFinanceData'
 import { useLanguage } from '../../hooks/useLanguage'
 import { sumIncomeExpense } from '../../services/balanceService'
 import { daysInRange, monthlyTotalsInRange, totalsByAccount, totalsByCategory } from '../../services/reportService'
+import { sortNewestFirst } from '../../services/transactionService'
 import type { CategoryType } from '../../types/database'
 import { CURRENCIES, type Currency } from '../../types/finance'
-import { formatShortDate, monthRange, shiftMonth, toISODate, toYearMonth, type DateRange } from '../../utils/date'
+import { buildTransactionsCsv, downloadTextFile } from '../../utils/csv'
+import {
+  formatShortDate,
+  isInRange,
+  monthRange,
+  shiftMonth,
+  toISODate,
+  toYearMonth,
+  type DateRange,
+} from '../../utils/date'
 import { formatMoney } from '../../utils/money'
 import { inputClass, labelClass } from '../Transactions/TransactionFormPage'
 
 const PRESETS = ['thisMonth', 'lastMonth', 'last3Months', 'thisYear', 'lastYear', 'custom'] as const
 type Preset = (typeof PRESETS)[number]
+
+const toolButtonClass =
+  'flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary'
 
 type SummaryCard = {
   title: string
@@ -88,6 +110,20 @@ export function ReportsPage() {
     const name = t.date.monthsShort[month - 1]
     return { label: multiYear ? `${name} ${String(year).slice(2)}` : name, income: row.income, expense: row.expense }
   })
+
+  // All transactions of the chosen period and currency (transfers included), newest first.
+  function exportCsv() {
+    const rows = sortNewestFirst(
+      transactions.filter(
+        (item) =>
+          isInRange(item.transactionDate, range) &&
+          (item.currency === currency || item.destinationCurrency === currency),
+      ),
+    )
+    const accountById = new Map(data?.accounts.map((account) => [account.id, account]))
+    const csv = buildTransactionsCsv(rows, categoryById, accountById, language, t)
+    downloadTextFile(`my-finance-report-${currency}-${range.start}-to-${range.end}.csv`, csv)
+  }
 
   const categoryTotal = categoryRows.reduce((sum, row) => sum + row.amount, 0)
   const accounts = data.accounts.filter((account) => account.currency === currency && accountRows.has(account.id))
@@ -165,12 +201,27 @@ export function ReportsPage() {
             </p>
           )}
         </div>
-        <SegmentedControl
-          ariaLabel={t.dashboard.currencyLabel}
-          value={currency}
-          onChange={setCurrency}
-          options={CURRENCIES.map((value) => ({ value, label: value }))}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            ariaLabel={t.dashboard.currencyLabel}
+            value={currency}
+            onChange={setCurrency}
+            options={CURRENCIES.map((value) => ({ value, label: value }))}
+          />
+          <button
+            type="button"
+            onClick={exportCsv}
+            title={t.csv.exportHint}
+            className={`${toolButtonClass} print:hidden`}
+          >
+            <Download className="h-4 w-4" />
+            {t.csv.exportCsv}
+          </button>
+          <button type="button" onClick={() => window.print()} className={`${toolButtonClass} print:hidden`}>
+            <Printer className="h-4 w-4" />
+            {t.csv.print}
+          </button>
+        </div>
       </div>
       <p className="-mt-3 text-xs text-slate-500">{t.reports.currencyNote.replace('{currency}', currency)}</p>
 

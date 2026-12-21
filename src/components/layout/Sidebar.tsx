@@ -10,7 +10,7 @@ export function Sidebar() {
   const { t } = useLanguage()
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy text-slate-300 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy text-slate-300 lg:flex print:hidden">
       {/* Logo */}
       <div className="flex items-center gap-3 px-6 py-5">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">

@@ -10,10 +10,10 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <Sidebar />
-      <div className="lg:pl-64">
+      <div className="lg:pl-64 print:pl-0">
         <Header />
         {/* pb-28 leaves room for the mobile bottom bar so it never covers content */}
-        <main className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8 print:p-0">
           <Outlet />
         </main>
       </div>

@@ -25,7 +25,7 @@ export function Header() {
     : (otherTitles.find(([pattern]) => pattern.test(pathname))?.[1] ?? t.app.name)
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur print:static print:border-0">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {/* Small logo, only on screens without the sidebar */}
@@ -39,7 +39,7 @@ export function Header() {
           type="button"
           onClick={toggleLanguage}
           aria-label={t.language.label}
-          className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
         >
           <Languages className="h-4 w-4" />
           {t.language.switchTo}
