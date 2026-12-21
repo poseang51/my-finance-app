@@ -24,6 +24,12 @@ export const en = {
     reports: 'Reports',
     backup: 'Backup & Restore',
     settings: 'Settings',
+    addIncome: 'Add Income',
+    addExpense: 'Add Expense',
+    more: 'More',
+    quickAdd: 'Quick add',
+    moreMenu: 'More pages',
+    close: 'Close',
   },
   welcome: {
     eyebrow: 'Personal Finance Management',

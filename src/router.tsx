@@ -1,6 +1,6 @@
 import { createHashRouter } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
-import { navItems } from './components/layout/navItems'
+import { allPages } from './components/layout/navItems'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -10,7 +10,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 // the server for /accounts (everything after # stays in the browser).
 
 // Pages that are not built yet show <ComingSoonPage />.
-const plannedPages = navItems
+const plannedPages = allPages
   .filter((item) => item.path !== '/')
   .map((item) => ({
     path: item.path,

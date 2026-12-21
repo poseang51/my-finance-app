@@ -1,8 +1,10 @@
 import { Outlet } from 'react-router'
 import { Header } from './Header'
+import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
 
-// The frame around every page: sidebar on the left, header on top,
+// The frame around every page: sidebar on the left (desktop),
+// header on top, bottom navigation (mobile),
 // and the current page rendered in <Outlet />.
 export function AppLayout() {
   return (
@@ -10,10 +12,12 @@ export function AppLayout() {
       <Sidebar />
       <div className="lg:pl-64">
         <Header />
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* pb-28 leaves room for the mobile bottom bar so it never covers content */}
+        <main className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>
+      <MobileNav />
     </div>
   )
 }

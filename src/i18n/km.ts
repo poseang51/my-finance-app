@@ -26,6 +26,12 @@ export const km: Translations = {
     reports: 'របាយការណ៍',
     backup: 'បម្រុងទុក និងស្ដារ',
     settings: 'ការកំណត់',
+    addIncome: 'បន្ថែមចំណូល',
+    addExpense: 'បន្ថែមចំណាយ',
+    more: 'ច្រើនទៀត',
+    quickAdd: 'បន្ថែមរហ័ស',
+    moreMenu: 'ទំព័រផ្សេងទៀត',
+    close: 'បិទ',
   },
   welcome: {
     eyebrow: 'ការគ្រប់គ្រងហិរញ្ញវត្ថុផ្ទាល់ខ្លួន',
