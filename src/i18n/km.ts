@@ -299,6 +299,13 @@ export const km: Translations = {
     skip: 'រំលង',
     manage: 'គ្រប់គ្រង',
   },
+  appearance: {
+    title: 'រូបរាង',
+    subtitle: 'ស្វ័យប្រវត្តិ ធ្វើតាមការកំណត់ពន្លឺ ឬងងឹតរបស់ទូរសព្ទ ឬកុំព្យូទ័រនេះ។',
+    light: 'ភ្លឺ',
+    dark: 'ងងឹត',
+    system: 'ស្វ័យប្រវត្តិ',
+  },
   appInfo: {
     title: 'អំពីកម្មវិធីនេះ',
     version: 'កំណែ',

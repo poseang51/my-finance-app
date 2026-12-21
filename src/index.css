@@ -20,3 +20,85 @@ html {
 body {
   @apply bg-slate-50 text-navy font-sans;
 }
+
+/* ================= Dark mode =================
+   Turned on by class="dark" on <html> (see src/utils/theme.ts).
+   Instead of writing dark: classes on every page, the gray (slate) scale is
+   flipped: light grays become dark backgrounds and dark grays become light text.
+   Soft colored backgrounds (red-50, amber-50 …) become dark, and colored text
+   becomes lighter so it stays readable. */
+html.dark {
+  color-scheme: dark; /* dark date pickers, scrollbars, select menus */
+  --card: #111a2b;
+  --color-slate-50: #0b1120;
+  --color-slate-100: #1a2436;
+  --color-slate-200: #263247;
+  --color-slate-300: #364256;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #a8b4c6;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-red-50: #2a1418;
+  --color-red-200: #5c2229;
+  --color-red-600: #ef4444;
+  --color-red-700: #f87171;
+  --color-red-800: #fca5a5;
+  --color-green-50: #0f2a1c;
+  --color-green-700: #4ade80;
+  --color-green-800: #86efac;
+  --color-amber-50: #2b2110;
+  --color-amber-200: #5c4413;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-blue-50: #142140;
+  --color-blue-200: #263f73;
+  --color-blue-900: #bfdbfe;
+}
+
+/* The sidebar, lock screen and other navy panels are already dark: keep their normal grays. */
+html.dark .bg-navy {
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+}
+
+html.dark body,
+html.dark .text-navy,
+html.dark .hover\:text-navy:hover {
+  color: #e2e8f0;
+}
+
+/* White cards and inputs become dark blue-gray (white TEXT stays white). */
+html.dark .bg-white:not(:hover),
+html.dark input.bg-white,
+html.dark select.bg-white,
+html.dark textarea.bg-white {
+  background-color: var(--card);
+}
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: rgb(17 26 43 / 0.95);
+}
+
+/* Navy selected buttons (e.g. "This month") would disappear on dark cards. */
+html.dark main .bg-navy {
+  background-color: var(--color-primary);
+}
+
+/* Charts (Recharts draws SVG with fixed light colors). */
+html.dark .recharts-cartesian-grid line {
+  stroke: #263247;
+}
+html.dark .recharts-cartesian-axis-tick-value {
+  fill: #94a3b8;
+}
+html.dark .recharts-tooltip-cursor {
+  fill: #1a2436;
+}
+html.dark .recharts-default-tooltip {
+  background-color: var(--card) !important;
+  border-color: #364256 !important;
+}

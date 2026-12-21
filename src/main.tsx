@@ -8,6 +8,11 @@ import { LanguageProvider } from './contexts/LanguageProvider.tsx'
 import { LockProvider } from './contexts/LockProvider.tsx'
 import { UpdatePrompt } from './components/pwa/UpdatePrompt.tsx'
 import { openDatabase } from './database/openDatabase.ts'
+import { applyTheme, watchSystemTheme } from './utils/theme.ts'
+
+// Light or dark colors (index.html already did this once, before the app loaded).
+applyTheme()
+watchSystemTheme()
 
 // Open the local database (IndexedDB). An error is shown in the Console if it fails.
 openDatabase().catch((error: unknown) => {

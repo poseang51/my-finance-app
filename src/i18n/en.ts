@@ -284,6 +284,13 @@ export const en = {
     skip: 'Skip',
     manage: 'Manage',
   },
+  appearance: {
+    title: 'Appearance',
+    subtitle: 'Automatic follows the light or dark setting of this phone or computer.',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Automatic',
+  },
   appInfo: {
     title: 'About this app',
     version: 'Version',
