@@ -6,7 +6,6 @@ import {
   Landmark,
   PiggyBank,
   ReceiptText,
-  Target,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -14,6 +13,8 @@ import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { IncomeExpenseChart, type IncomeExpensePoint } from '../../components/charts/IncomeExpenseChart'
 import { CategoryIcon } from '../../components/common/CategoryIcon'
+import { BudgetOverview } from '../../components/dashboard/BudgetOverview'
+import { SavingsOverview } from '../../components/dashboard/SavingsOverview'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
@@ -30,7 +31,7 @@ import {
 import { sortNewestFirst } from '../../services/transactionService'
 import type { Category } from '../../types/database'
 import { CURRENCIES, PERIODS, type Currency, type Period } from '../../types/finance'
-import { formatFullDate, getPeriodRange } from '../../utils/date'
+import { formatFullDate, formatMonth, getPeriodRange, toYearMonth } from '../../utils/date'
 import { formatMoney } from '../../utils/money'
 import { editTransactionPath } from '../../utils/routes'
 
@@ -302,20 +303,41 @@ export function DashboardPage() {
 
       {/* Budgets and savings (Phase 6) */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard title={t.dashboard.budgetOverview} subtitle={t.dashboard.periods.month}>
-          <EmptyState icon={Target} message={t.dashboard.noBudgets}>
-            <RouterLink to="/budgets" className={secondaryLinkClass}>
-              {t.dashboard.setBudget}
+        <SectionCard
+          title={t.dashboard.budgetOverview}
+          subtitle={`${formatMonth(toYearMonth(today), language, t)} · ${currency}`}
+          action={
+            <RouterLink
+              to="/budgets"
+              className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+            >
+              {t.dashboard.viewAll}
+              <ChevronRight className="h-4 w-4" />
             </RouterLink>
-          </EmptyState>
+          }
+        >
+          <BudgetOverview
+            month={toYearMonth(today)}
+            currency={currency}
+            transactions={transactions}
+            categoryById={categoryById}
+            linkClass={secondaryLinkClass}
+          />
         </SectionCard>
 
-        <SectionCard title={t.dashboard.savingsProgress}>
-          <EmptyState icon={PiggyBank} message={t.dashboard.noSavings}>
-            <RouterLink to="/savings" className={secondaryLinkClass}>
-              {t.dashboard.createGoal}
+        <SectionCard
+          title={t.dashboard.savingsProgress}
+          action={
+            <RouterLink
+              to="/savings"
+              className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+            >
+              {t.dashboard.viewAll}
+              <ChevronRight className="h-4 w-4" />
             </RouterLink>
-          </EmptyState>
+          }
+        >
+          <SavingsOverview linkClass={secondaryLinkClass} />
         </SectionCard>
       </div>
     </div>
