@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+/* MY FINANCE APP design tokens */
+@theme {
+  /* Fonts: Inter for English, Noto Sans Khmer for Khmer (both stored locally, work offline) */
+  --font-sans: 'Inter Variable', 'Noto Sans Khmer Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand colors */
+  --color-navy: #0f172a;
+  --color-primary: #2563eb;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-slate-50 text-navy font-sans;
+}
