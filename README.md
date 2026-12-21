@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# MY FINANCE APP
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal finance manager for USD and KHR, in Khmer and English. Works offline and installs as an app (PWA).
 
-Currently, two official plugins are available:
+**Open the app:** https://poseang51.github.io/my-finance-app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Accounts, income, expenses and transfers (USD and KHR, with an exchange rate for transfers)
+- Categories, monthly budgets and savings goals
+- Dashboard and reports with charts, CSV export and print
+- Password-encrypted backup and restore (PBKDF2 + AES-GCM)
+- PIN lock and auto lock
+- Works offline and can be installed on a computer or phone
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Privacy
 
-## Expanding the Oxlint configuration
+All your data is stored only in your browser (IndexedDB) on your own device. Nothing is sent to a server, and there is no cloud sync. The PIN lock protects the screen, but it does not encrypt the browser database. Use an encrypted backup file to keep a safe copy of your data.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Develop
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run preview   # test the production build (offline and install work here)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Built with React, TypeScript, Vite, Tailwind CSS, Dexie.js, Recharts and vite-plugin-pwa. Every push to `main` is published to GitHub Pages by `.github/workflows/deploy.yml`.
