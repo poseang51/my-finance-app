@@ -70,7 +70,7 @@ const setupSteps: SetupStep[] = [
   { label: 'React + TypeScript + Vite', done: true },
   { label: 'Tailwind CSS + Lucide Icons', done: true },
   { label: 'Dexie.js, Recharts, vite-plugin-pwa (installed)', done: true },
-  { label: 'Git repository', done: false },
+  { label: 'Git repository', done: true },
 ]
 
 // ---------- Money formatting ----------
