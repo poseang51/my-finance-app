@@ -7,10 +7,11 @@ import { ProgressBar } from '../../components/common/ProgressBar'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { db } from '../../database/db'
 import { useFinanceData } from '../../hooks/useFinanceData'
+import { useDefaultCurrency } from '../../hooks/useDefaultCurrency'
 import { useLanguage } from '../../hooks/useLanguage'
 import { copyBudgets, deleteBudget, monthlySpending, setBudget } from '../../services/budgetService'
 import type { Budget, Category } from '../../types/database'
-import { CURRENCIES, type Currency } from '../../types/finance'
+import { CURRENCIES } from '../../types/finance'
 import { formatMonth, shiftMonth, toYearMonth } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { amountToInput, formatMoney, parseAmountInput } from '../../utils/money'
@@ -23,7 +24,7 @@ export function BudgetsPage() {
   const { t, language } = useLanguage()
   const data = useFinanceData()
   const [month, setMonth] = useState(() => toYearMonth(new Date()))
-  const [currency, setCurrency] = useState<Currency>('USD')
+  const [currency, setCurrency] = useDefaultCurrency()
 
   // Budgets of the chosen month and currency, and whether last month had any.
   const budgetData = useLiveQuery(async () => {

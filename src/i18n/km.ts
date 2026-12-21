@@ -86,6 +86,9 @@ export const km: Translations = {
     other: 'ផ្សេងៗ',
   },
   dashboard: {
+    combinedTitle: 'គណនីទាំងអស់រួមគ្នា (USD + KHR)',
+    combinedRate: 'អត្រា {rate} = $1',
+    setRate: 'កំណត់អត្រាប្ដូរប្រាក់',
     overview: 'ទិដ្ឋភាពហិរញ្ញវត្ថុ',
     periodLabel: 'រយៈពេល',
     currencyLabel: 'រូបិយប័ណ្ណ',
@@ -261,6 +264,17 @@ export const km: Translations = {
     forgotTitle: 'ភ្លេច PIN?',
     forgotText:
       'PIN មិនអាចយកមកវិញបានទេ។ មធ្យោបាយតែមួយគត់គឺលុបទិន្នន័យរបស់គេហទំព័រនេះក្នុងការកំណត់ browser (នេះលុបទិន្នន័យទាំងអស់នៅលើឧបករណ៍នេះ) រួចស្ដារពី backup ដែលអ៊ិនគ្រីបរបស់អ្នក។',
+  },
+  currencySettings: {
+    title: 'រូបិយប័ណ្ណ និងអត្រាប្ដូរប្រាក់',
+    subtitle: 'ប្រើសម្រាប់សរុបរួមនៅលើផ្ទាំងគ្រប់គ្រង',
+    defaultCurrency: 'រូបិយប័ណ្ណលំនាំដើម',
+    defaultCurrencyHint: 'ផ្ទាំងគ្រប់គ្រង ថវិកា និងរបាយការណ៍ បើកជាមួយរូបិយប័ណ្ណនេះ។',
+    rate: 'អត្រាប្ដូរប្រាក់ (រៀល ក្នុង $1)',
+    rateHint: 'អ្នកវាយបញ្ចូលដោយខ្លួនឯង។ កម្មវិធីមិនទាញយកអត្រាពីអ៊ីនធឺណិតទេ។ ទុកទទេ ដើម្បីលាក់សរុបរួម។',
+    save: 'រក្សាទុក',
+    saved: 'បានរក្សាទុក',
+    invalidRate: 'សូមវាយលេខធំជាង 0 ឧ. 4100។',
   },
   dataSettings: {
     reminderTitle: 'ការរំលឹកឱ្យ backup',

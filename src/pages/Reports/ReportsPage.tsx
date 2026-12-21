@@ -16,12 +16,13 @@ import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { useFinanceData } from '../../hooks/useFinanceData'
+import { useDefaultCurrency } from '../../hooks/useDefaultCurrency'
 import { useLanguage } from '../../hooks/useLanguage'
 import { sumIncomeExpense } from '../../services/balanceService'
 import { daysInRange, monthlyTotalsInRange, totalsByAccount, totalsByCategory } from '../../services/reportService'
 import { sortNewestFirst } from '../../services/transactionService'
 import type { CategoryType } from '../../types/database'
-import { CURRENCIES, type Currency } from '../../types/finance'
+import { CURRENCIES } from '../../types/finance'
 import { buildTransactionsCsv, downloadTextFile } from '../../utils/csv'
 import {
   formatShortDate,
@@ -57,7 +58,7 @@ export function ReportsPage() {
   const [today] = useState(() => new Date())
   const thisMonth = toYearMonth(today)
   const [preset, setPreset] = useState<Preset>('thisMonth')
-  const [currency, setCurrency] = useState<Currency>('USD')
+  const [currency, setCurrency] = useDefaultCurrency()
   const [customFrom, setCustomFrom] = useState(() => monthRange(thisMonth).start)
   const [customTo, setCustomTo] = useState(() => toISODate(today))
   const [categoryType, setCategoryType] = useState<CategoryType>('expense')

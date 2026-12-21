@@ -71,6 +71,9 @@ export const en = {
     other: 'Other',
   },
   dashboard: {
+    combinedTitle: 'All accounts together (USD + KHR)',
+    combinedRate: 'rate {rate} = $1',
+    setRate: 'Set exchange rate',
     overview: 'Financial Overview',
     periodLabel: 'Period',
     currencyLabel: 'Currency',
@@ -246,6 +249,17 @@ export const en = {
     forgotTitle: 'Forgot your PIN?',
     forgotText:
       'The PIN cannot be recovered. The only way is to clear this site’s data in the browser settings (this deletes ALL data on this device), then restore from your encrypted backup.',
+  },
+  currencySettings: {
+    title: 'Currency and exchange rate',
+    subtitle: 'Used for the combined total on the Dashboard',
+    defaultCurrency: 'Default currency',
+    defaultCurrencyHint: 'Dashboard, Budgets and Reports open with this currency.',
+    rate: 'Exchange rate (riel per $1)',
+    rateHint: 'Typed by you. The app never downloads a rate. Leave empty to hide the combined total.',
+    save: 'Save',
+    saved: 'Saved',
+    invalidRate: 'Please type a number greater than 0, e.g. 4100.',
   },
   dataSettings: {
     reminderTitle: 'Backup reminder',

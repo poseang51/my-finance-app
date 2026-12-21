@@ -3,12 +3,14 @@ import {
   ArrowUpRight,
   ChartPie,
   ChevronRight,
+  Coins,
   Landmark,
   PiggyBank,
   ReceiptText,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { IncomeExpenseChart, type IncomeExpensePoint } from '../../components/charts/IncomeExpenseChart'
@@ -32,7 +34,8 @@ import { sortNewestFirst } from '../../services/transactionService'
 import type { Category } from '../../types/database'
 import { CURRENCIES, PERIODS, type Currency, type Period } from '../../types/finance'
 import { formatFullDate, formatMonth, getPeriodRange, toYearMonth } from '../../utils/date'
-import { formatMoney } from '../../utils/money'
+import { getSetting } from '../../services/settingsService'
+import { convertWithRate, formatMoney } from '../../utils/money'
 import { editTransactionPath } from '../../utils/routes'
 
 // ---------- Styles shared by the small link buttons ----------
@@ -56,7 +59,15 @@ type SummaryCard = {
 export function DashboardPage() {
   const { t, language } = useLanguage()
   const [period, setPeriod] = useState<Period>('month')
-  const [currency, setCurrency] = useState<Currency>('USD')
+
+  // Currency: the one you tap, otherwise the default currency from Settings.
+  const settings = useLiveQuery(async () => ({
+    currency: await getSetting('defaultCurrency'),
+    rate: await getSetting('exchangeRateKhrPerUsd'),
+  }))
+  const [chosenCurrency, setCurrency] = useState<Currency | null>(null)
+  const currency: Currency = chosenCurrency ?? settings?.currency ?? 'USD'
+  const rate = settings?.rate ?? null
 
   // Read the date once when the page opens (a fixed value during re-renders).
   const [today] = useState(() => new Date())
@@ -78,6 +89,12 @@ export function DashboardPage() {
     [transactions, currency, range],
   )
   const balance = totalBalance(accounts, balances, currency)
+
+  // Combined total of ALL accounts in the selected currency.
+  // Only possible with an exchange rate that YOU saved in Settings (never guessed).
+  const otherCurrency: Currency = currency === 'USD' ? 'KHR' : 'USD'
+  const otherBalance = totalBalance(accounts, balances, otherCurrency)
+  const combined = rate === null ? null : balance + convertWithRate(otherBalance, otherCurrency, currency, rate)
 
   const chartData = useMemo<IncomeExpensePoint[]>(() => {
     const months = monthlyIncomeExpense(transactions, currency, year)
@@ -157,6 +174,29 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* Combined total: USD + KHR together, converted with your saved rate */}
+      <section className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Coins className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{t.dashboard.combinedTitle}</p>
+            <p className="text-xs text-slate-500">
+              {formatMoney(balance, currency)} + {formatMoney(otherBalance, otherCurrency)}
+              {rate !== null && ` · ${t.dashboard.combinedRate.replace('{rate}', formatMoney(rate, 'KHR'))}`}
+            </p>
+          </div>
+        </div>
+        {combined !== null ? (
+          <p className="shrink-0 text-2xl font-bold tabular-nums">≈ {formatMoney(combined, currency)}</p>
+        ) : (
+          <RouterLink to="/settings" className={secondaryLinkClass}>
+            {t.dashboard.setRate}
+          </RouterLink>
+        )}
+      </section>
+
       {/* Summary cards (selected currency only, never mixed) */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => {
@@ -184,6 +224,7 @@ export function DashboardPage() {
           )
         })}
       </section>
+
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-3">
