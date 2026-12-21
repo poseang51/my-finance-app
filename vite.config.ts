@@ -1,8 +1,45 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // PWA: makes the app installable and lets it open without internet.
+    // A "service worker" saves the app files (HTML, JS, CSS, fonts, icons) on the device.
+    // Your financial data is NOT in these files: it stays in IndexedDB and is never uploaded.
+    VitePWA({
+      registerType: 'prompt', // ask before switching to a new version
+      manifest: {
+        name: 'MY FINANCE APP',
+        short_name: 'My Finance',
+        description: 'Personal finance manager (USD + KHR). Works offline. Your data stays on this device.',
+        lang: 'km',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Save every built file, including the Khmer and Latin fonts.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // The charts make the main file bigger than the 2 MB default limit allows for safety.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        cleanupOutdatedCaches: true,
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
 })

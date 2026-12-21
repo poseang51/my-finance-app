@@ -264,6 +264,12 @@ export const en = {
     deleteButton: 'Delete all data on this device',
     deleteConfirm: 'Last check: delete ALL data on this device now?',
   },
+  pwa: {
+    offlineReady: 'The app is saved on this device and now works without internet.',
+    updateReady: 'A new version of the app is ready.',
+    reload: 'Update now',
+    close: 'Close',
+  },
   csv: {
     exportCsv: 'Export CSV',
     print: 'Print',

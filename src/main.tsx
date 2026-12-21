@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './contexts/LanguageProvider.tsx'
 import { LockProvider } from './contexts/LockProvider.tsx'
+import { UpdatePrompt } from './components/pwa/UpdatePrompt.tsx'
 import { openDatabase } from './database/openDatabase.ts'
 
 // Open the local database (IndexedDB). An error is shown in the Console if it fails.
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
       <LockProvider>
         <App />
       </LockProvider>
+      <UpdatePrompt />
     </LanguageProvider>
   </StrictMode>,
 )
