@@ -12,6 +12,7 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   ACCOUNT_HAS_TRANSACTIONS: 'accountHasTransactions',
   CATEGORY_NOT_FOUND: 'categoryNotFound',
   CATEGORY_TYPE_MISMATCH: 'categoryTypeMismatch',
+  CATEGORY_IN_USE: 'categoryInUse',
   SAME_ACCOUNT_TRANSFER: 'sameAccountTransfer',
   TRANSACTION_NOT_FOUND: 'transactionNotFound',
 }

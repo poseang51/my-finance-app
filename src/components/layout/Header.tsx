@@ -13,6 +13,8 @@ export function Header() {
     [/^\/transactions\/[^/]+\/edit$/, t.transactions.editTitle],
     [/^\/transfer\/[^/]+\/edit$/, t.transfer.editTitle],
     [/^\/accounts\/new$/, t.accounts.newTitle],
+    [/^\/categories\/new$/, t.categories.newTitle],
+    [/^\/categories\/[^/]+\/edit$/, t.categories.editTitle],
     [/^\/accounts\/[^/]+\/edit$/, t.accounts.editTitle],
   ]
   const title = current

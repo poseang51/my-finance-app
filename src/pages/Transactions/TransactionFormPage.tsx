@@ -51,9 +51,12 @@ export function TransactionFormPage({ type, transaction }: TransactionFormPagePr
   const categories = useMemo(
     () =>
       (data?.categories ?? []).filter(
-        (category) => category.type === type && category.status === 'active',
+        // Archived categories are hidden, except the one an old transaction already uses.
+        (category) =>
+          category.type === type &&
+          (category.status === 'active' || category.id === transaction?.categoryId),
       ),
-    [data, type],
+    [data, type, transaction],
   )
   const balances = useMemo(
     () => calculateBalances(data?.accounts ?? [], data?.transactions ?? []),
