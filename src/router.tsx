@@ -4,14 +4,21 @@ import { allPages } from './components/layout/navItems'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { TransactionFormPage } from './pages/Transactions/TransactionFormPage'
 
 // Hash URLs look like  /#/accounts
 // They work on GitHub Pages and offline, because the browser never asks
 // the server for /accounts (everything after # stays in the browser).
 
+// Pages that are already built.
+const builtPages = [
+  { path: '/income/new', element: <TransactionFormPage key="income" type="income" /> },
+  { path: '/expense/new', element: <TransactionFormPage key="expense" type="expense" /> },
+]
+
 // Pages that are not built yet show <ComingSoonPage />.
 const plannedPages = allPages
-  .filter((item) => item.path !== '/')
+  .filter((item) => item.path !== '/' && !builtPages.some((page) => page.path === item.path))
   .map((item) => ({
     path: item.path,
     element: <ComingSoonPage phase={item.phase} />,
@@ -23,6 +30,7 @@ export const router = createHashRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+      ...builtPages,
       ...plannedPages,
       { path: '*', element: <NotFoundPage /> },
     ],

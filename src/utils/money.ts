@@ -35,6 +35,31 @@ export function formatMoney(amountMinor: number, currency: Currency): string {
   return currency === 'USD' ? formatUsd(amountMinor) : formatKhr(amountMinor)
 }
 
+// Turn what the user typed into minor units, without floating-point mistakes.
+//   USD: "12.5" -> 1250 cents, "1,000" -> 100000 cents (max 2 decimals)
+//   KHR: "40000" or "40,000" -> 40000 riel (whole numbers only)
+// Returns null if the text is not a valid amount greater than 0.
+export function parseAmountInput(text: string, currency: Currency): number | null {
+  const clean = text.replace(/[\s,]/g, '')
+  const pattern = currency === 'USD' ? /^\d+(\.\d{1,2})?$/ : /^\d+$/
+  if (!pattern.test(clean)) return null
+
+  const [whole, fraction = ''] = clean.split('.')
+  const minor =
+    currency === 'USD' ? Number(whole) * 100 + Number(fraction.padEnd(2, '0')) : Number(whole)
+
+  if (!Number.isSafeInteger(minor) || minor <= 0) return null
+  return minor
+}
+
+// The opposite: minor units -> text for an input box (1250 -> "12.50", 40000 -> "40000").
+export function amountToInput(amountMinor: number, currency: Currency): string {
+  if (currency === 'KHR') return String(amountMinor)
+  const whole = Math.floor(amountMinor / 100)
+  const cents = String(amountMinor % 100).padStart(2, '0')
+  return `${whole}.${cents}`
+}
+
 // Convert between USD and KHR with a rate that the USER typed (riel per 1 dollar).
 // The app never uses a rate by itself. The result is rounded to a whole minor unit.
 //   USD -> KHR: 1000 cents ($10) at 4100 = 41000 riel

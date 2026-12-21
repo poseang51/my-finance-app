@@ -33,6 +33,14 @@ const EMPTY_AXIS_MAX: Record<Currency, number> = {
   KHR: 400000, // ៛400,000
 }
 
+// Round the top of the axis up to a "nice" number (1, 2 or 5 x 10^n),
+// so the 5 ticks are easy to read: 1250 -> 2000 gives $0, $5, $10, $15, $20.
+function niceMax(value: number): number {
+  const power = 10 ** Math.floor(Math.log10(value))
+  const step = [1, 2, 5, 10].find((n) => n * power >= value) ?? 10
+  return step * power
+}
+
 // Bar chart comparing income and expenses for each month, in ONE currency.
 export function IncomeExpenseChart({
   data,
@@ -56,7 +64,8 @@ export function IncomeExpenseChart({
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
-            domain={[0, (dataMax: number) => (dataMax > 0 ? dataMax : EMPTY_AXIS_MAX[currency])]}
+            domain={[0, (dataMax: number) => (dataMax > 0 ? niceMax(dataMax) : EMPTY_AXIS_MAX[currency])]}
+            tickCount={5}
             tick={{ fontSize: 12, fill: '#64748b' }}
             tickFormatter={(value: number) => formatMoneyCompact(value, currency)}
           />
