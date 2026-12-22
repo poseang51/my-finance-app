@@ -84,7 +84,7 @@ export function SalesReportPage() {
       </div>
 
       {/* Totals */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={sr.invoiced} value={money(report.invoiced.total)} note={sr.invoiceCount.replace('{n}', String(report.invoiced.count))} />
         <Stat label={sr.received} value={money(report.received.total)} note={sr.invoiceCount.replace('{n}', String(report.received.count))} tone="green" />
         <Stat
@@ -96,6 +96,16 @@ export function SalesReportPage() {
               : sr.invoiceCount.replace('{n}', String(report.owed.count))
           }
           tone={report.owed.overdueCount > 0 ? 'red' : 'blue'}
+        />
+        <Stat
+          label={t.dailyReport.profit}
+          value={`${report.profit.total < 0 ? '−' : ''}${money(Math.abs(report.profit.total))}`}
+          note={
+            report.profit.missingCost > 0
+              ? t.dailyReport.missingCost.replace('{n}', String(report.profit.missingCost))
+              : sr.profitNote
+          }
+          tone={report.profit.total < 0 ? 'red' : 'green'}
         />
       </div>
       <p className="-mt-3 text-xs text-slate-500">{sr.note}</p>

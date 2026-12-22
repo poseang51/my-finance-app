@@ -1,101 +1,80 @@
-import { useLiveQuery } from "dexie-react-hooks";
-import {
-  CircleCheck,
-  Minus,
-  Plus,
-  Search,
-  ShoppingCart,
-  Trash2,
-  X,
-} from "lucide-react";
-import { useState } from "react";
-import { Link as RouterLink } from "react-router";
-import { EmptyState } from "../../components/common/EmptyState";
-import { SectionCard } from "../../components/common/SectionCard";
-import { ItemThumb } from "../../components/invoice/ItemThumb";
-import { SalesTabs } from "../../components/invoice/SalesTabs";
-import { db } from "../../database/db";
-import { useDefaultCurrency } from "../../hooks/useDefaultCurrency";
-import { useLanguage } from "../../hooks/useLanguage";
-import { createQuickSale, lineTotal } from "../../services/invoiceService";
-import { getSetting } from "../../services/settingsService";
-import type { CatalogItem } from "../../types/database";
-import type { Currency } from "../../types/finance";
-import { toISODate } from "../../utils/date";
-import { getErrorMessage } from "../../utils/errorMessage";
-import { createId } from "../../utils/id";
-import {
-  convertWithRate,
-  formatMoney,
-  parseAmountInput,
-} from "../../utils/money";
-import { inputClass, labelClass } from "../Transactions/TransactionFormPage";
+import { useLiveQuery } from 'dexie-react-hooks'
+import { CircleCheck, Minus, Plus, Search, ShoppingCart, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
+import { Link as RouterLink } from 'react-router'
+import { EmptyState } from '../../components/common/EmptyState'
+import { SectionCard } from '../../components/common/SectionCard'
+import { ItemThumb } from '../../components/invoice/ItemThumb'
+import { SalesTabs } from '../../components/invoice/SalesTabs'
+import { db } from '../../database/db'
+import { useDefaultCurrency } from '../../hooks/useDefaultCurrency'
+import { useLanguage } from '../../hooks/useLanguage'
+import { createQuickSale, isLowStock, lineTotal } from '../../services/invoiceService'
+import { getSetting } from '../../services/settingsService'
+import type { CatalogItem } from '../../types/database'
+import type { Currency } from '../../types/finance'
+import { toISODate } from '../../utils/date'
+import { getErrorMessage } from '../../utils/errorMessage'
+import { createId } from '../../utils/id'
+import { convertWithRate, formatMoney, parseAmountInput } from '../../utils/money'
+import { inputClass, labelClass } from '../Transactions/TransactionFormPage'
 
 type CartLine = {
-  id: string;
-  name: string;
-  details: string;
-  catalogId?: string;
-  quantity: number;
-  priceMinor: number;
-};
+  id: string
+  name: string
+  details: string
+  catalogId?: string
+  quantity: number
+  priceMinor: number
+}
 
-const lastAccountKey = (currency: Currency) =>
-  `myfinance.quickSaleAccount.${currency}`;
+const lastAccountKey = (currency: Currency) => `myfinance.quickSaleAccount.${currency}`
 
 // Quick sale: for a shop with many small sales a day.
 // Tap items -> choose Cash / ABA -> "Complete sale". The money is added to the account at once.
 export function QuickSalePage() {
-  const { t, language } = useLanguage();
-  const qs = t.quickSale;
-  const [defaultCurrency] = useDefaultCurrency();
-  const [chosenCurrency, setCurrency] = useState<Currency | null>(null);
-  const [today] = useState(() => toISODate(new Date()));
-  const [date, setDate] = useState(today);
-  const [query, setQuery] = useState("");
-  const [cart, setCart] = useState<CartLine[]>([]);
-  const [discountText, setDiscountText] = useState("");
-  const [customerId, setCustomerId] = useState("");
-  const [chosenAccount, setAccount] = useState("");
-  const [chosenCategory, setCategory] = useState("");
-  const [customName, setCustomName] = useState("");
-  const [customPrice, setCustomPrice] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ id: string; text: string } | null>(null);
+  const { t, language } = useLanguage()
+  const qs = t.quickSale
+  const [defaultCurrency] = useDefaultCurrency()
+  const [chosenCurrency, setCurrency] = useState<Currency | null>(null)
+  const [today] = useState(() => toISODate(new Date()))
+  const [date, setDate] = useState(today)
+  const [query, setQuery] = useState('')
+  const [cart, setCart] = useState<CartLine[]>([])
+  const [discountText, setDiscountText] = useState('')
+  const [customerId, setCustomerId] = useState('')
+  const [chosenAccount, setAccount] = useState('')
+  const [chosenCategory, setCategory] = useState('')
+  const [customName, setCustomName] = useState('')
+  const [customPrice, setCustomPrice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState<{ id: string; text: string } | null>(null)
 
   const data = useLiveQuery(async () => ({
-    catalog: await db.catalog_items.orderBy("name").toArray(),
-    customers: await db.customers.orderBy("name").toArray(),
-    accounts: (await db.accounts.orderBy("sortOrder").toArray()).filter(
-      (account) => account.status === "active",
+    catalog: await db.catalog_items.orderBy('name').toArray(),
+    customers: await db.customers.orderBy('name').toArray(),
+    accounts: (await db.accounts.orderBy('sortOrder').toArray()).filter((account) => account.status === 'active'),
+    categories: (await db.categories.orderBy('sortOrder').toArray()).filter(
+      (category) => category.type === 'income' && category.status === 'active',
     ),
-    categories: (await db.categories.orderBy("sortOrder").toArray()).filter(
-      (category) => category.type === "income" && category.status === "active",
-    ),
-    rate: await getSetting("exchangeRateKhrPerUsd"),
-  }));
-  if (!data) return null;
+    rate: await getSetting('exchangeRateKhrPerUsd'),
+  }))
+  if (!data) return null
 
-  const currency = chosenCurrency ?? defaultCurrency;
-  const money = (minor: number) => formatMoney(minor, currency);
-  const accounts = data.accounts.filter(
-    (account) => account.currency === currency,
-  );
-  const remembered = localStorage.getItem(lastAccountKey(currency));
+  const currency = chosenCurrency ?? defaultCurrency
+  const money = (minor: number) => formatMoney(minor, currency)
+  const accounts = data.accounts.filter((account) => account.currency === currency)
+  const remembered = localStorage.getItem(lastAccountKey(currency))
   const accountId =
     accounts.find((account) => account.id === chosenAccount)?.id ??
     accounts.find((account) => account.id === remembered)?.id ??
     accounts[0]?.id ??
-    "";
+    ''
   const categoryId =
     chosenCategory ||
-    (
-      data.categories.find(
-        (category) => category.nameEn === "Business Income",
-      ) ?? data.categories[0]
-    )?.id ||
-    "";
+    (data.categories.find((category) => category.nameEn === 'Business Income') ?? data.categories[0])?.id ||
+    ''
 
   // Price in the sale currency; another currency only with the rate saved in Settings.
   const priceOf = (item: CatalogItem) =>
@@ -103,71 +82,56 @@ export function QuickSalePage() {
       ? item.priceMinor
       : data.rate
         ? convertWithRate(item.priceMinor, item.currency, currency, data.rate)
-        : null;
+        : null
 
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim().toLowerCase()
   const shown = needle
-    ? data.catalog.filter((item) =>
-        `${item.name} ${item.description ?? ""}`.toLowerCase().includes(needle),
-      )
-    : data.catalog;
+    ? data.catalog.filter((item) => `${item.name} ${item.description ?? ''}`.toLowerCase().includes(needle))
+    : data.catalog
 
-  function add(line: Omit<CartLine, "id" | "quantity">) {
-    setDone(null);
+  function add(line: Omit<CartLine, 'id' | 'quantity'>) {
+    setDone(null)
     setCart((current) => {
-      const same = current.find(
-        (row) => row.name === line.name && row.priceMinor === line.priceMinor,
-      );
-      if (same)
-        return current.map((row) =>
-          row === same ? { ...row, quantity: row.quantity + 1 } : row,
-        );
-      return [...current, { ...line, id: createId(), quantity: 1 }];
-    });
+      const same = current.find((row) => row.name === line.name && row.priceMinor === line.priceMinor)
+      if (same) return current.map((row) => (row === same ? { ...row, quantity: row.quantity + 1 } : row))
+      return [...current, { ...line, id: createId(), quantity: 1 }]
+    })
   }
   const changeQuantity = (id: string, by: number) =>
     setCart((current) =>
       current
-        .map((row) =>
-          row.id === id ? { ...row, quantity: row.quantity + by } : row,
-        )
+        .map((row) => (row.id === id ? { ...row, quantity: row.quantity + by } : row))
         .filter((row) => row.quantity > 0),
-    );
+    )
 
   function addCustom() {
-    const priceMinor = parseAmountInput(
-      customPrice.replace(/[\s,]/g, ""),
-      currency,
-    );
+    const priceMinor = parseAmountInput(customPrice.replace(/[\s,]/g, ''), currency)
     if (!customName.trim() || priceMinor === null) {
-      setError(t.errors.invalidAmount);
-      return;
+      setError(t.errors.invalidAmount)
+      return
     }
-    setError("");
-    add({ name: customName.trim(), details: "", priceMinor });
-    setCustomName("");
-    setCustomPrice("");
+    setError('')
+    add({ name: customName.trim(), details: '', priceMinor })
+    setCustomName('')
+    setCustomPrice('')
   }
 
   const subtotal = cart.reduce(
-    (sum, row) =>
-      sum +
-      lineTotal({ quantity: row.quantity, unitPriceMinor: row.priceMinor }),
+    (sum, row) => sum + lineTotal({ quantity: row.quantity, unitPriceMinor: row.priceMinor }),
     0,
-  );
-  const discountClean = discountText.replace(/[\s,]/g, "");
-  const discount =
-    discountClean === "" ? 0 : parseAmountInput(discountClean, currency);
-  const total = Math.max(0, subtotal - (discount ?? 0));
-  const itemCount = cart.reduce((sum, row) => sum + row.quantity, 0);
+  )
+  const discountClean = discountText.replace(/[\s,]/g, '')
+  const discount = discountClean === '' ? 0 : parseAmountInput(discountClean, currency)
+  const total = Math.max(0, subtotal - (discount ?? 0))
+  const itemCount = cart.reduce((sum, row) => sum + row.quantity, 0)
 
   async function complete() {
-    setError("");
+    setError('')
     if (discount === null || discount > subtotal) {
-      setError(t.errors.invalidAmount);
-      return;
+      setError(t.errors.invalidAmount)
+      return
     }
-    setBusy(true);
+    setBusy(true)
     try {
       const id = await createQuickSale({
         customerId: customerId || null,
@@ -184,24 +148,24 @@ export function QuickSalePage() {
         accountId,
         categoryId,
         date,
-      });
-      localStorage.setItem(lastAccountKey(currency), accountId);
-      const invoice = await db.invoices.get(id);
-      const account = accounts.find((item) => item.id === accountId);
+      })
+      localStorage.setItem(lastAccountKey(currency), accountId)
+      const invoice = await db.invoices.get(id)
+      const account = accounts.find((item) => item.id === accountId)
       setDone({
         id,
         text: qs.saved
-          .replace("{number}", invoice?.number ?? "")
-          .replace("{amount}", money(total))
-          .replace("{account}", account?.name ?? ""),
-      });
-      setCart([]);
-      setDiscountText("");
-      setCustomerId("");
+          .replace('{number}', invoice?.number ?? '')
+          .replace('{amount}', money(total))
+          .replace('{account}', account?.name ?? ''),
+      })
+      setCart([])
+      setDiscountText('')
+      setCustomerId('')
     } catch (caught) {
-      setError(getErrorMessage(caught, t));
+      setError(getErrorMessage(caught, t))
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
@@ -240,7 +204,7 @@ export function QuickSalePage() {
           title={qs.items}
           action={
             <div className="grid w-36 shrink-0 grid-cols-2 gap-1 rounded-xl border border-slate-200 p-1">
-              {(["USD", "KHR"] as const).map((code) => (
+              {(['USD', 'KHR'] as const).map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -248,11 +212,11 @@ export function QuickSalePage() {
                   onClick={() => setCurrency(code)}
                   className={`rounded-lg py-1 text-xs font-semibold transition disabled:cursor-not-allowed ${
                     currency === code
-                      ? "bg-primary text-white"
-                      : "text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                      ? 'bg-primary text-white'
+                      : 'text-slate-600 hover:bg-slate-100 disabled:opacity-40'
                   }`}
                 >
-                  {code === "USD" ? "$ USD" : "៛ KHR"}
+                  {code === 'USD' ? '$ USD' : '៛ KHR'}
                 </button>
               ))}
             </div>
@@ -260,10 +224,7 @@ export function QuickSalePage() {
         >
           {data.catalog.length === 0 ? (
             <EmptyState icon={ShoppingCart} message={qs.noItems}>
-              <RouterLink
-                to="/invoices/items"
-                className="text-sm font-medium text-primary"
-              >
+              <RouterLink to="/invoices/items" className="text-sm font-medium text-primary">
                 {t.items.add} →
               </RouterLink>
             </EmptyState>
@@ -282,10 +243,8 @@ export function QuickSalePage() {
               </div>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                 {shown.map((item) => {
-                  const price = priceOf(item);
-                  const inCart =
-                    cart.find((row) => row.catalogId === item.id)?.quantity ??
-                    0;
+                  const price = priceOf(item)
+                  const inCart = cart.find((row) => row.catalogId === item.id)?.quantity ?? 0
                   return (
                     <li key={item.id}>
                       <button
@@ -295,15 +254,13 @@ export function QuickSalePage() {
                           price !== null &&
                           add({
                             name: item.name,
-                            details: item.description ?? "",
+                            details: item.description ?? '',
                             catalogId: item.id,
                             priceMinor: price,
                           })
                         }
                         className={`relative flex h-full w-full flex-col items-center gap-2 rounded-xl border p-3 text-center transition active:scale-95 disabled:opacity-40 ${
-                          inCart
-                            ? "border-primary bg-primary/5"
-                            : "border-slate-200 hover:border-primary"
+                          inCart ? 'border-primary bg-primary/5' : 'border-slate-200 hover:border-primary'
                         }`}
                       >
                         {inCart > 0 && (
@@ -312,17 +269,27 @@ export function QuickSalePage() {
                           </span>
                         )}
                         <ItemThumb item={item} size="h-16 w-16" />
-                        <span className="line-clamp-2 text-sm font-medium">
-                          {item.name}
-                        </span>
+                        <span className="line-clamp-2 text-sm font-medium">{item.name}</span>
                         <span className="text-sm font-bold text-primary tabular-nums">
-                          {price === null
-                            ? formatMoney(item.priceMinor, item.currency)
-                            : money(price)}
+                          {price === null ? formatMoney(item.priceMinor, item.currency) : money(price)}
                         </span>
+                        {item.trackStock && (
+                          <span
+                            className={`text-xs font-medium ${
+                              isLowStock({ ...item, stock: (item.stock ?? 0) - inCart })
+                                ? 'text-red-600'
+                                : 'text-slate-500'
+                            }`}
+                          >
+                            {t.items.inStock.replace(
+                              '{n}',
+                              String(Math.round(((item.stock ?? 0) - inCart) * 100) / 100),
+                            )}
+                          </span>
+                        )}
                       </button>
                     </li>
-                  );
+                  )
                 })}
               </ul>
             </>
@@ -340,7 +307,7 @@ export function QuickSalePage() {
               <input
                 aria-label={t.invoices.price}
                 inputMode="decimal"
-                placeholder={currency === "USD" ? "0.00" : "0"}
+                placeholder={currency === 'USD' ? '0.00' : '0'}
                 value={customPrice}
                 onChange={(event) => setCustomPrice(event.target.value)}
                 className={`${inputClass} sm:w-28`}
@@ -361,22 +328,18 @@ export function QuickSalePage() {
         <div id="quick-sale-cart" className="scroll-mt-24">
           <SectionCard
             title={qs.cart}
-            subtitle={qs.itemCount.replace("{n}", String(itemCount))}
+            subtitle={qs.itemCount.replace('{n}', String(itemCount))}
             className="lg:sticky lg:top-24"
           >
             {cart.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500">
-                {qs.emptyCart}
-              </p>
+              <p className="py-6 text-center text-sm text-slate-500">{qs.emptyCart}</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {cart.map((row) => (
                   <li key={row.id} className="flex items-center gap-2 py-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{row.name}</p>
-                      <p className="text-xs text-slate-500 tabular-nums">
-                        {money(row.priceMinor)}
-                      </p>
+                      <p className="text-xs text-slate-500 tabular-nums">{money(row.priceMinor)}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
@@ -391,9 +354,7 @@ export function QuickSalePage() {
                           <Minus className="h-3.5 w-3.5" />
                         )}
                       </button>
-                      <span className="w-7 text-center text-sm font-semibold tabular-nums">
-                        {row.quantity}
-                      </span>
+                      <span className="w-7 text-center text-sm font-semibold tabular-nums">{row.quantity}</span>
                       <button
                         type="button"
                         aria-label={qs.more}
@@ -467,10 +428,7 @@ export function QuickSalePage() {
                 <span className={labelClass}>{qs.paidTo}</span>
                 {accounts.length === 0 ? (
                   <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-                    {t.invoices.noAccountInCurrency.replace(
-                      "{currency}",
-                      currency,
-                    )}
+                    {t.invoices.noAccountInCurrency.replace('{currency}', currency)}
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
@@ -481,8 +439,8 @@ export function QuickSalePage() {
                         onClick={() => setAccount(account.id)}
                         className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${
                           account.id === accountId
-                            ? "border-primary bg-primary text-white"
-                            : "border-slate-300 text-slate-700 hover:border-primary"
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-slate-300 text-slate-700 hover:border-primary'
                         }`}
                       >
                         {account.name}
@@ -503,7 +461,7 @@ export function QuickSalePage() {
                 >
                   {data.categories.map((category) => (
                     <option key={category.id} value={category.id}>
-                      {language === "km" ? category.nameKm : category.nameEn}
+                      {language === 'km' ? category.nameKm : category.nameEn}
                     </option>
                   ))}
                 </select>
@@ -523,18 +481,13 @@ export function QuickSalePage() {
               </dl>
 
               {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
-                >
+                <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   {error}
                 </p>
               )}
               <button
                 type="button"
-                disabled={
-                  busy || cart.length === 0 || !accountId || !categoryId
-                }
+                disabled={busy || cart.length === 0 || !accountId || !categoryId}
                 onClick={() => void complete()}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-base font-bold text-white shadow-sm hover:bg-green-700 disabled:opacity-40"
               >
@@ -550,16 +503,10 @@ export function QuickSalePage() {
       {cart.length > 0 && (
         <button
           type="button"
-          onClick={() =>
-            document
-              .getElementById("quick-sale-cart")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }
+          onClick={() => document.getElementById('quick-sale-cart')?.scrollIntoView({ behavior: 'smooth' })}
           className="fixed inset-x-4 bottom-24 z-30 flex items-center justify-between rounded-2xl bg-green-600 px-4 py-3 text-white shadow-lg lg:hidden"
         >
-          <span className="text-sm font-medium">
-            {qs.itemCount.replace("{n}", String(itemCount))}
-          </span>
+          <span className="text-sm font-medium">{qs.itemCount.replace('{n}', String(itemCount))}</span>
           <span className="flex items-center gap-2 text-base font-bold tabular-nums">
             {money(total)}
             <ShoppingCart className="h-5 w-5" />
@@ -567,5 +514,5 @@ export function QuickSalePage() {
         </button>
       )}
     </div>
-  );
+  )
 }

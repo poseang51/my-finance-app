@@ -2,7 +2,7 @@ import type { Account, Invoice, ISODate, Transaction } from '../types/database'
 import type { Currency } from '../types/finance'
 import { toISODate } from '../utils/date'
 import { calculateBalances } from './balanceService'
-import { invoiceTotals, lineTotal } from './invoiceService'
+import { invoiceProfit, invoiceTotals, lineTotal } from './invoiceService'
 
 // ============================================================
 // One day of the business, in ONE currency (USD and KHR are never added together).
@@ -16,9 +16,17 @@ export type DayAccountRow = {
   closing: number // balance at the end of that day (opening + everything up to that day)
 }
 
-export type DaySoldItem = { name: string; quantity: number; amount: number }
+export type DaySoldItem = { name: string; quantity: number; amount: number; cost: number | null } // null = cost not known
 
-export type DayTotals = { income: number; expense: number; net: number; sales: number; salesCount: number }
+export type DayTotals = {
+  income: number
+  expense: number
+  net: number
+  sales: number
+  salesCount: number
+  profit: number // from the sold lines whose cost is known
+  missingCost: number // sold lines without a cost price
+}
 
 export type DailyReport = DayTotals & {
   accounts: DayAccountRow[]
@@ -48,12 +56,15 @@ function totalsFor(date: ISODate, currency: Currency, transactions: Transaction[
     else if (item.type === 'expense') expense += item.amountMinor
   }
   const sold = invoices.filter((invoice) => invoice.status === 'paid' && invoice.paidAt === date && invoice.currency === currency)
+  const profits = sold.map((invoice) => invoiceProfit(invoice))
   return {
     income,
     expense,
     net: income - expense,
     sales: sold.reduce((sum, invoice) => sum + invoiceTotals(invoice).total, 0),
     salesCount: sold.length,
+    profit: profits.reduce((sum, item) => sum + item.profit, 0),
+    missingCost: profits.reduce((sum, item) => sum + item.missingCost, 0),
   }
 }
 
@@ -88,9 +99,13 @@ export function buildDailyReport(
     if (invoice.status !== 'paid' || invoice.paidAt !== date || invoice.currency !== currency) continue
     for (const line of invoice.items) {
       const key = line.description.trim().toLowerCase()
-      const found = merged.get(key) ?? { name: line.description.trim(), quantity: 0, amount: 0 }
+      const found = merged.get(key) ?? { name: line.description.trim(), quantity: 0, amount: 0, cost: 0 }
       found.quantity += line.quantity
       found.amount += lineTotal(line)
+      found.cost =
+        found.cost === null || line.unitCostMinor === undefined
+          ? null
+          : found.cost + Math.round(line.quantity * line.unitCostMinor)
       merged.set(key, found)
     }
   }

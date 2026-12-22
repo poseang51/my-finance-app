@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { SalesTabs } from '../../components/invoice/SalesTabs'
-import { ImagePlus, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { AlertTriangle, Boxes, ImagePlus, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { ItemThumb } from '../../components/invoice/ItemThumb'
 import { useState, type FormEvent } from 'react'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -9,8 +9,10 @@ import { db } from '../../database/db'
 import { useDefaultCurrency } from '../../hooks/useDefaultCurrency'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
+  changeStock,
   createCatalogItem,
   deleteCatalogItem,
+  isLowStock,
   resizePhoto,
   updateCatalogItem,
   type CatalogItemInput,
@@ -46,7 +48,18 @@ export function ItemsPage() {
         <ItemForm
           key={editing}
           title={editing ? it.edit : it.add}
-          initial={editingItem ?? { name: '', description: '', image: '', currency: defaultCurrency, priceMinor: 0 }}
+          initial={
+            editingItem ?? {
+              name: '',
+              description: '',
+              image: '',
+              currency: defaultCurrency,
+              priceMinor: 0,
+              trackStock: false,
+              stock: 0,
+              lowStockAt: 3,
+            }
+          }
           onSave={async (input) => {
             if (editing) await updateCatalogItem(editing, input)
             else await createCatalogItem(input)
@@ -103,6 +116,20 @@ export function ItemsPage() {
 
 function ItemRow({ item, onEdit }: { item: CatalogItem; onEdit: () => void }) {
   const { t } = useLanguage()
+  const it = t.items
+  const low = isLowStock(item)
+
+  function receive() {
+    const answer = window.prompt(it.receivePrompt.replace('{name}', item.name))
+    if (answer === null) return
+    const by = Number(answer.replace(/[\s,]/g, ''))
+    if (!Number.isFinite(by) || by === 0) {
+      window.alert(t.errors.invalidAmount)
+      return
+    }
+    void changeStock(item.id, by)
+  }
+
   return (
     <li className="flex items-center gap-3 py-3">
       <ItemThumb item={item} size="h-14 w-14" />
@@ -111,6 +138,31 @@ function ItemRow({ item, onEdit }: { item: CatalogItem; onEdit: () => void }) {
         {item.description && (
           <p className="line-clamp-2 text-xs whitespace-pre-line text-slate-500">{item.description}</p>
         )}
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          {item.trackStock && (
+            <button
+              type="button"
+              onClick={receive}
+              title={it.receive}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-semibold ${
+                low ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-700'
+              } hover:ring-1 hover:ring-primary`}
+            >
+              {low ? <AlertTriangle className="h-3 w-3" /> : <Boxes className="h-3 w-3" />}
+              {it.inStock.replace('{n}', String(item.stock ?? 0))}
+              <Plus className="h-3 w-3 text-primary" />
+            </button>
+          )}
+          {item.costMinor !== undefined && (
+            <span className="text-slate-500">
+              {it.costShort.replace('{cost}', formatMoney(item.costMinor, item.currency))}
+              {' · '}
+              <span className={item.priceMinor - item.costMinor < 0 ? 'text-red-600' : 'text-green-700'}>
+                {it.profitShort.replace('{profit}', formatMoney(item.priceMinor - item.costMinor, item.currency))}
+              </span>
+            </span>
+          )}
+        </div>
       </div>
       <p className="shrink-0 text-sm font-semibold tabular-nums">{formatMoney(item.priceMinor, item.currency)}</p>
       <button
@@ -160,6 +212,10 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
   }
   const [currency, setCurrency] = useState<Currency>(initial.currency)
   const [price, setPrice] = useState(initial.priceMinor ? amountToInput(initial.priceMinor, initial.currency) : '')
+  const [cost, setCost] = useState(initial.costMinor !== undefined ? amountToInput(initial.costMinor, initial.currency) : '')
+  const [trackStock, setTrackStock] = useState(Boolean(initial.trackStock))
+  const [stock, setStock] = useState(String(initial.stock ?? 0))
+  const [lowStockAt, setLowStockAt] = useState(String(initial.lowStockAt ?? 3))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -168,13 +224,28 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
     setError('')
     const clean = price.replace(/[\s,]/g, '')
     const priceMinor = clean === '' || /^0+(\.0{0,2})?$/.test(clean) ? 0 : parseAmountInput(clean, currency)
-    if (priceMinor === null) {
+    const costClean = cost.replace(/[\s,]/g, '')
+    const costMinor =
+      costClean === '' ? undefined : /^0+(\.0{0,2})?$/.test(costClean) ? 0 : parseAmountInput(costClean, currency)
+    const stockCount = Number(stock.replace(/[\s,]/g, '') || '0')
+    const lowCount = Number(lowStockAt.replace(/[\s,]/g, '') || '0')
+    if (priceMinor === null || costMinor === null || !Number.isFinite(stockCount) || !(lowCount >= 0)) {
       setError(t.errors.invalidAmount)
       return
     }
     setBusy(true)
     try {
-      await onSave({ name, description, image, currency, priceMinor })
+      await onSave({
+        name,
+        description,
+        image,
+        currency,
+        priceMinor,
+        costMinor,
+        trackStock,
+        stock: stockCount,
+        lowStockAt: lowCount,
+      })
     } catch (caught) {
       setError(getErrorMessage(caught, t))
     } finally {
@@ -282,6 +353,62 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
               className={inputClass}
             />
           </div>
+          <div className="sm:col-start-2">
+            <label htmlFor="item-cost" className={labelClass}>
+              {it.cost}
+            </label>
+            <input
+              id="item-cost"
+              inputMode="decimal"
+              value={cost}
+              placeholder={it.costPlaceholder}
+              onChange={(event) => setCost(event.target.value)}
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-slate-500">{it.costHint}</p>
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 p-4">
+          <label className="flex cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={trackStock}
+              onChange={(event) => setTrackStock(event.target.checked)}
+              className="h-5 w-5 accent-primary"
+            />
+            <span>
+              <span className="block text-sm font-medium">{it.trackStock}</span>
+              <span className="block text-xs text-slate-500">{it.trackStockHint}</span>
+            </span>
+          </label>
+          {trackStock && (
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="item-stock" className={labelClass}>
+                  {it.stock}
+                </label>
+                <input
+                  id="item-stock"
+                  inputMode="decimal"
+                  value={stock}
+                  onChange={(event) => setStock(event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="item-low" className={labelClass}>
+                  {it.lowStockAt}
+                </label>
+                <input
+                  id="item-low"
+                  inputMode="decimal"
+                  value={lowStockAt}
+                  onChange={(event) => setLowStockAt(event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          )}
         </div>
         {error && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">

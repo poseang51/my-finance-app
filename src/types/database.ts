@@ -180,6 +180,7 @@ export type InvoiceItem = {
   catalogId?: string // the items-library item this line came from (for its photo)
   quantity: number // e.g. 2 or 1.5 (up to 2 decimals)
   unitPriceMinor: number // price of ONE, in minor units of the invoice currency
+  unitCostMinor?: number // cost of ONE when it was sold (copied from the items library when paid), for profit
 }
 
 export type Invoice = {
@@ -197,6 +198,7 @@ export type Invoice = {
   paidAt: ISODate | null
   paidTransactionId: string | null // the income transaction made when it was paid
   quick?: boolean // made with Quick sale (sold and paid at once, e.g. at the shop counter)
+  stockTaken?: boolean // its items were taken out of stock when it was paid
   createdAt: ISODateTime
   updatedAt: ISODateTime
 }
@@ -230,6 +232,10 @@ export type CatalogItem = {
   image?: string // small product photo (JPEG data URL), '' = none
   currency: Currency
   priceMinor: number
+  costMinor?: number // what ONE costs you to buy (same currency), for profit
+  trackStock?: boolean // count how many are left
+  stock?: number // how many are left (selling takes them out)
+  lowStockAt?: number // warn when stock is this or less
   createdAt: ISODateTime
   updatedAt: ISODateTime
 }

@@ -13,6 +13,7 @@ import type {
 } from '../types/database'
 import type { Currency } from '../types/finance'
 import { createId } from '../utils/id'
+import { convertWithRate } from '../utils/money'
 import { assertISODate, assertWholeNumber, FinanceError } from './errors'
 import { getSetting, setSetting } from './settingsService'
 
@@ -128,6 +129,27 @@ export async function deleteCustomer(id: string): Promise<void> {
 // One line: quantity × price, rounded to a whole minor unit.
 export function lineTotal(item: Pick<InvoiceItem, 'quantity' | 'unitPriceMinor'>): number {
   return Math.round(item.quantity * item.unitPriceMinor)
+}
+
+// Profit of a paid invoice, counting only the lines whose cost is known.
+// The discount is shared over the lines by their amount. VAT is not profit, so it is left out.
+export type InvoiceProfit = { profit: number; sales: number; cost: number; missingCost: number }
+
+export function invoiceProfit(invoice: Pick<Invoice, 'items' | 'discountMinor'>): InvoiceProfit {
+  const subtotal = invoice.items.reduce((sum, item) => sum + lineTotal(item), 0)
+  let sales = 0
+  let cost = 0
+  let missingCost = 0
+  for (const item of invoice.items) {
+    if (item.unitCostMinor === undefined) {
+      missingCost += 1
+      continue
+    }
+    const amount = lineTotal(item)
+    sales += subtotal > 0 ? amount - Math.round((invoice.discountMinor * amount) / subtotal) : amount
+    cost += Math.round(item.quantity * item.unitCostMinor)
+  }
+  return { profit: sales - cost, sales, cost, missingCost }
 }
 
 export type InvoiceTotals = { subtotal: number; discount: number; tax: number; total: number }
@@ -268,7 +290,8 @@ export type MarkPaidInput = { accountId: string; categoryId: string; paidDate: I
 // the chosen account. The account must be in the invoice's currency.
 export async function markInvoicePaid(id: string, input: MarkPaidInput): Promise<void> {
   assertISODate(input.paidDate)
-  await db.transaction('rw', [db.invoices, db.customers, db.accounts, db.categories, db.transactions], async () => {
+  const rate = await getSetting('exchangeRateKhrPerUsd')
+  await db.transaction('rw', [db.invoices, db.customers, db.accounts, db.categories, db.transactions, db.catalog_items], async () => {
     const invoice = await db.invoices.get(id)
     if (!invoice) throw new FinanceError('INVOICE_NOT_FOUND')
     if (invoice.status === 'paid') throw new FinanceError('INVOICE_PAID')
@@ -300,10 +323,31 @@ export async function markInvoicePaid(id: string, input: MarkPaidInput): Promise
       updatedAt: now,
     }
     await db.transactions.add(income)
+
+    // Lines from the items library: remember what they cost (for profit) and take them out of stock.
+    const items: InvoiceItem[] = []
+    for (const line of invoice.items) {
+      const product = line.catalogId ? await db.catalog_items.get(line.catalogId) : undefined
+      let unitCostMinor = line.unitCostMinor
+      if (unitCostMinor === undefined && product?.costMinor !== undefined) {
+        if (product.currency === invoice.currency) unitCostMinor = product.costMinor
+        else if (rate) unitCostMinor = convertWithRate(product.costMinor, product.currency, invoice.currency, rate)
+      }
+      if (product?.trackStock) {
+        await db.catalog_items.update(product.id, {
+          stock: roundQuantity((product.stock ?? 0) - line.quantity),
+          updatedAt: now,
+        })
+      }
+      items.push(unitCostMinor === undefined ? line : { ...line, unitCostMinor })
+    }
+
     await db.invoices.update(id, {
+      items,
       status: 'paid',
       paidAt: input.paidDate,
       paidTransactionId: income.id,
+      stockTaken: true,
       updatedAt: now,
     })
   })
@@ -346,31 +390,79 @@ export async function createQuickSale(input: QuickSaleInput): Promise<string> {
 
 // Undo "paid": the income transaction is deleted and the invoice is "sent" again.
 export async function markInvoiceUnpaid(id: string): Promise<void> {
-  await db.transaction('rw', db.invoices, db.transactions, async () => {
+  await db.transaction('rw', db.invoices, db.transactions, db.catalog_items, async () => {
     const invoice = await db.invoices.get(id)
     if (!invoice) throw new FinanceError('INVOICE_NOT_FOUND')
     if (invoice.status !== 'paid') return
     if (invoice.paidTransactionId) await db.transactions.delete(invoice.paidTransactionId)
+    const now = new Date().toISOString()
+    // Put the items back in stock.
+    if (invoice.stockTaken) {
+      for (const line of invoice.items) {
+        const product = line.catalogId ? await db.catalog_items.get(line.catalogId) : undefined
+        if (product?.trackStock) {
+          await db.catalog_items.update(product.id, { stock: roundQuantity((product.stock ?? 0) + line.quantity), updatedAt: now })
+        }
+      }
+    }
     await db.invoices.update(id, {
       status: 'sent',
       paidAt: null,
       paidTransactionId: null,
-      updatedAt: new Date().toISOString(),
+      stockTaken: false,
+      updatedAt: now,
     })
   })
 }
 
 // ---------- items library ----------
 
-export type CatalogItemInput = Pick<CatalogItem, 'name' | 'description' | 'image' | 'currency' | 'priceMinor'>
+export type CatalogItemInput = Pick<
+  CatalogItem,
+  'name' | 'description' | 'image' | 'currency' | 'priceMinor' | 'costMinor' | 'trackStock' | 'stock' | 'lowStockAt'
+>
+
+const roundQuantity = (value: number) => Math.round(value * 100) / 100
 
 function cleanCatalogItem(input: CatalogItemInput): CatalogItemInput {
   const name = input.name.trim()
   if (!name) throw new FinanceError('INVALID_NAME')
   assertWholeNumber(input.priceMinor)
   if (input.priceMinor < 0) throw new FinanceError('INVALID_AMOUNT')
+  if (input.costMinor !== undefined) {
+    assertWholeNumber(input.costMinor)
+    if (input.costMinor < 0) throw new FinanceError('INVALID_AMOUNT')
+  }
+  for (const count of [input.stock, input.lowStockAt]) {
+    if (count !== undefined && !Number.isFinite(count)) throw new FinanceError('INVALID_AMOUNT')
+  }
+  if ((input.lowStockAt ?? 0) < 0) throw new FinanceError('INVALID_AMOUNT')
   const image = input.image?.startsWith('data:image/') ? input.image : ''
-  return { name, description: input.description?.trim() ?? '', image, currency: input.currency, priceMinor: input.priceMinor }
+  return {
+    name,
+    description: input.description?.trim() ?? '',
+    image,
+    currency: input.currency,
+    priceMinor: input.priceMinor,
+    costMinor: input.costMinor,
+    trackStock: Boolean(input.trackStock),
+    stock: input.trackStock ? roundQuantity(input.stock ?? 0) : undefined,
+    lowStockAt: input.trackStock ? roundQuantity(input.lowStockAt ?? 0) : undefined,
+  }
+}
+
+// "Received 20 more" (or -1 for a broken one): change the count of an item that tracks stock.
+export async function changeStock(id: string, by: number): Promise<void> {
+  if (!Number.isFinite(by) || by === 0) throw new FinanceError('INVALID_AMOUNT')
+  await db.transaction('rw', db.catalog_items, async () => {
+    const item = await db.catalog_items.get(id)
+    if (!item?.trackStock) return
+    await db.catalog_items.update(id, { stock: roundQuantity((item.stock ?? 0) + by), updatedAt: new Date().toISOString() })
+  })
+}
+
+export function isLowStock(item: CatalogItem): boolean {
+  return Boolean(item.trackStock) && (item.stock ?? 0) <= (item.lowStockAt ?? 0)
 }
 
 export async function createCatalogItem(input: CatalogItemInput): Promise<string> {

@@ -1,6 +1,6 @@
 import type { Customer, Invoice } from '../types/database'
 import type { Currency } from '../types/finance'
-import { displayStatus, invoiceTotals, lineTotal } from './invoiceService'
+import { displayStatus, invoiceProfit, invoiceTotals, lineTotal } from './invoiceService'
 
 // Sales report: built only from invoices (quotations are offers, not sales).
 // One currency at a time: USD and KHR are never added together.
@@ -46,6 +46,7 @@ export type CustomerDebt = {
 export type SalesReport = {
   invoiced: { total: number; count: number } // sent or paid invoices issued in the period
   received: { total: number; count: number } // invoices paid in the period
+  profit: { total: number; missingCost: number } // profit of the invoices paid in the period (lines with a cost price)
   owed: { total: number; count: number; overdueTotal: number; overdueCount: number } // unpaid now (any date)
   byCustomer: CustomerIncome[] // money received in the period, biggest first
   topItems: ItemSales[] // sent or paid invoices issued in the period, biggest amount first
@@ -65,6 +66,7 @@ export function buildSalesReport(
   const report: SalesReport = {
     invoiced: { total: 0, count: 0 },
     received: { total: 0, count: 0 },
+    profit: { total: 0, missingCost: 0 },
     owed: { total: 0, count: 0, overdueTotal: 0, overdueCount: 0 },
     byCustomer: [],
     topItems: [],
@@ -98,6 +100,9 @@ export function buildSalesReport(
       if (inRange(invoice.paidAt, range)) {
         report.received.total += total
         report.received.count++
+        const profit = invoiceProfit(invoice)
+        report.profit.total += profit.profit
+        report.profit.missingCost += profit.missingCost
         const key = invoice.customerId ?? ''
         const row = income.get(key) ?? { customerId: invoice.customerId, name: nameOf(invoice.customerId), total: 0, count: 0 }
         row.total += total
