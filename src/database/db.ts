@@ -3,6 +3,7 @@ import type {
   Account,
   AppMetadataRecord,
   Budget,
+  CatalogItem,
   Category,
   Customer,
   Invoice,
@@ -32,6 +33,7 @@ export type MyFinanceDB = Dexie & {
   sync_state: EntityTable<SyncStateRecord, 'key'>
   customers: EntityTable<Customer, 'id'>
   invoices: EntityTable<Invoice, 'id'>
+  catalog_items: EntityTable<CatalogItem, 'id'>
 }
 
 // One shared database object for the whole app.

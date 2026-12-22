@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Building2, ChevronRight, FileText, Plus, Users } from 'lucide-react'
+import { Building2, ChevronRight, FileText, Package, Plus, Search, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -30,6 +30,7 @@ export function InvoicesPage() {
   const iv = t.invoices
   const [today] = useState(() => toISODate(new Date()))
   const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useState('')
   const data = useLiveQuery(async () => ({
     invoices: await db.invoices.orderBy('issueDate').reverse().toArray(),
     customers: await db.customers.toArray(),
@@ -37,13 +38,14 @@ export function InvoicesPage() {
   }))
 
   const rows = useMemo(() => {
-    const customerName = new Map((data?.customers ?? []).map((customer) => [customer.id, customer.name]))
+    const customerById = new Map((data?.customers ?? []).map((customer) => [customer.id, customer]))
     return (data?.invoices ?? [])
       .map((invoice) => ({
         invoice,
         status: displayStatus(invoice, today),
         total: invoiceTotals(invoice).total,
-        customer: invoice.customerId ? (customerName.get(invoice.customerId) ?? '') : '',
+        customer: invoice.customerId ? (customerById.get(invoice.customerId)?.name ?? '') : '',
+        phone: invoice.customerId ? (customerById.get(invoice.customerId)?.phone ?? '') : '',
       }))
       .sort((a, b) => b.invoice.issueDate.localeCompare(a.invoice.issueDate) || b.invoice.number.localeCompare(a.invoice.number))
   }, [data, today])
@@ -57,7 +59,17 @@ export function InvoicesPage() {
     if (row.status === 'sent' || row.status === 'overdue') unpaid[row.invoice.currency] += row.total
     if (row.status === 'overdue') overdue++
   }
-  const shown = filter === 'all' ? rows : rows.filter((row) => row.status === filter)
+  // Search by invoice number, customer name or phone (spaces in phone numbers are ignored).
+  const needle = query.trim().toLowerCase()
+  const digits = needle.replace(/\s/g, '')
+  const shown = rows.filter(
+    (row) =>
+      (filter === 'all' || row.status === filter) &&
+      (!needle ||
+        row.invoice.number.toLowerCase().includes(needle) ||
+        row.customer.toLowerCase().includes(needle) ||
+        (digits !== '' && row.phone.replace(/\s/g, '').includes(digits))),
+  )
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -70,6 +82,10 @@ export function InvoicesPage() {
           <RouterLink to="/invoices/business" className={linkButton}>
             <Building2 className="h-4 w-4" />
             {iv.business}
+          </RouterLink>
+          <RouterLink to="/invoices/items" className={linkButton}>
+            <Package className="h-4 w-4" />
+            {t.items.title}
           </RouterLink>
         </div>
         <RouterLink
@@ -118,6 +134,17 @@ export function InvoicesPage() {
           </EmptyState>
         ) : (
           <>
+            <div className="relative mb-3">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                aria-label={iv.search}
+                placeholder={iv.search}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-3 pl-9 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
             <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
               {FILTERS.map((item) => (
                 <button
@@ -132,6 +159,7 @@ export function InvoicesPage() {
                 </button>
               ))}
             </div>
+            {shown.length === 0 && <p className="py-6 text-center text-sm text-slate-500">{iv.noResults}</p>}
             <ul className="divide-y divide-slate-100">
               {shown.map(({ invoice, status, total, customer }) => (
                 <li key={invoice.id}>

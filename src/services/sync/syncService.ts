@@ -35,6 +35,7 @@ const RECORD_TABLES = [
   'recurring',
   'customers',
   'invoices',
+  'catalog_items',
 ] as const
 // Only these settings are shared. PIN lock, auto lock and backup reminder stay per device.
 const SYNCED_SETTINGS = ['defaultCurrency', 'exchangeRateKhrPerUsd', 'businessProfile']

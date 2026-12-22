@@ -28,6 +28,7 @@ export function Header() {
     [/^\/invoices\/new$/, t.invoices.newTitle],
     [/^\/invoices\/customers$/, t.customers.title],
     [/^\/invoices\/business$/, t.business.title],
+    [/^\/invoices\/items$/, t.items.title],
     [/^\/invoices\/[^/]+\/edit$/, t.invoices.editTitle],
   ]
   const title = current

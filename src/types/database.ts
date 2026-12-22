@@ -198,6 +198,16 @@ export type Invoice = {
   updatedAt: ISODateTime
 }
 
+// A product or service you sell, saved once and picked in invoices.
+export type CatalogItem = {
+  id: string
+  name: string
+  currency: Currency
+  priceMinor: number
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
 // Your business details, printed on every invoice (saved as the setting "businessProfile").
 export type BusinessProfile = {
   name: string

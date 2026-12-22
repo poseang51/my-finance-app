@@ -45,4 +45,10 @@ export const SCHEMA_V4 = {
   invoices: 'id, number, status, customerId, issueDate',
 }
 
-export const CURRENT_SCHEMA_VERSION = 4
+// Version 5 (Dec 2026): items library (products and services you sell).
+export const SCHEMA_V5 = {
+  ...SCHEMA_V4,
+  catalog_items: 'id, name',
+}
+
+export const CURRENT_SCHEMA_VERSION = 5

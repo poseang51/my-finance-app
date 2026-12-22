@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, Lock, Plus, Send, Trash2, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, CircleCheck, Package, Plus, RotateCcw, Search, Send, Trash2, UserPlus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { SectionCard } from '../../components/common/SectionCard'
@@ -12,16 +12,19 @@ import {
   deleteInvoice,
   invoiceTotals,
   lineTotal,
+  markInvoicePaid,
+  markInvoiceUnpaid,
   nextInvoiceNumber,
   setInvoiceSent,
   updateInvoice,
 } from '../../services/invoiceService'
-import type { Customer, Invoice, InvoiceItem } from '../../types/database'
+import { getSetting } from '../../services/settingsService'
+import type { Account, CatalogItem, Category, Customer, Invoice, InvoiceItem } from '../../types/database'
 import type { Currency } from '../../types/finance'
-import { toISODate } from '../../utils/date'
+import { formatShortDate, toISODate } from '../../utils/date'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { createId } from '../../utils/id'
-import { amountToInput, formatMoney, parseAmountInput } from '../../utils/money'
+import { amountToInput, convertWithRate, formatMoney, parseAmountInput } from '../../utils/money'
 import { inputClass, labelClass } from '../Transactions/TransactionFormPage'
 import { CustomerForm } from './CustomersPage'
 
@@ -29,11 +32,23 @@ import { CustomerForm } from './CustomersPage'
 export function InvoiceFormPage() {
   const { id } = useParams()
   const [defaultCurrency] = useDefaultCurrency()
-  const data = useLiveQuery(async () => ({
-    invoice: id ? ((await db.invoices.get(id)) ?? null) : null,
-    customers: await db.customers.orderBy('name').toArray(),
-    nextNumber: await nextInvoiceNumber(),
-  }), [id])
+  const data = useLiveQuery(async () => {
+    const invoice = id ? ((await db.invoices.get(id)) ?? null) : null
+    const paidTransaction = invoice?.paidTransactionId ? await db.transactions.get(invoice.paidTransactionId) : undefined
+    const paidAccount = paidTransaction ? await db.accounts.get(paidTransaction.accountId) : undefined
+    return {
+      invoice,
+      paidAccountName: paidAccount?.name ?? '',
+      customers: await db.customers.orderBy('name').toArray(),
+      nextNumber: await nextInvoiceNumber(),
+      catalog: await db.catalog_items.orderBy('name').toArray(),
+      rate: await getSetting('exchangeRateKhrPerUsd'),
+      accounts: (await db.accounts.orderBy('sortOrder').toArray()).filter((account) => account.status === 'active'),
+      incomeCategories: (await db.categories.orderBy('sortOrder').toArray()).filter(
+        (category) => category.type === 'income' && category.status === 'active',
+      ),
+    }
+  }, [id])
 
   if (!data || !defaultCurrency) return null
   if (id && !data.invoice) return <p className="text-sm text-slate-500">…</p>
@@ -41,9 +56,14 @@ export function InvoiceFormPage() {
     <InvoiceForm
       key={id ?? 'new'}
       invoice={data.invoice}
+      paidAccountName={data.paidAccountName}
       customers={data.customers}
       nextNumber={data.nextNumber}
       defaultCurrency={defaultCurrency}
+      catalog={data.catalog}
+      rate={data.rate}
+      accounts={data.accounts}
+      incomeCategories={data.incomeCategories}
     />
   )
 }
@@ -72,13 +92,28 @@ function parseQuantity(text: string): number | null {
 
 type InvoiceFormProps = {
   invoice: Invoice | null
+  paidAccountName: string
   customers: Customer[]
   nextNumber: string
   defaultCurrency: Currency
+  catalog: CatalogItem[]
+  rate: number | null
+  accounts: Account[]
+  incomeCategories: Category[]
 }
 
-function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: InvoiceFormProps) {
-  const { t } = useLanguage()
+function InvoiceForm({
+  invoice,
+  paidAccountName,
+  customers,
+  nextNumber,
+  defaultCurrency,
+  catalog,
+  rate,
+  accounts,
+  incomeCategories,
+}: InvoiceFormProps) {
+  const { t, language } = useLanguage()
   const iv = t.invoices
   const navigate = useNavigate()
   const [today] = useState(() => toISODate(new Date()))
@@ -106,9 +141,25 @@ function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: Invoic
   const [note, setNote] = useState(invoice?.note ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [paying, setPaying] = useState(false)
 
   const updateRow = (rowId: string, change: Partial<ItemRow>) =>
     setRows((current) => current.map((row) => (row.id === rowId ? { ...row, ...change } : row)))
+
+  // Put a library item into the invoice: fills the last row if it is empty, otherwise adds a row.
+  // A price in the other currency is converted only with the exchange rate saved in Settings.
+  function addFromLibrary(item: CatalogItem) {
+    const priceMinor = libraryPrice(item, currency, rate)
+    const filled = { description: item.name, price: priceMinor ? amountToInput(priceMinor, currency) : '' }
+    setRows((current) => {
+      const last = current.at(-1)
+      if (last && !last.description.trim() && !last.price.trim())
+        return current.map((row) => (row.id === last.id ? { ...row, ...filled } : row))
+      return [...current, { id: createId(), quantity: '1', ...filled }]
+    })
+    setPicking(false)
+  }
 
   // Live totals (rows that cannot be read yet count as 0).
   const liveItems = rows.map((row) => ({
@@ -181,11 +232,40 @@ function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: Invoic
         {iv.title}
       </RouterLink>
 
-      {locked && (
-        <p className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-          <Lock className="h-4 w-4" />
-          {iv.paidLocked}
-        </p>
+      {invoice && locked && (
+        <div className="flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex gap-2">
+            <CircleCheck className="h-5 w-5 shrink-0" />
+            <span>
+              <span className="font-semibold">
+                {iv.paidInfo
+                  .replace('{date}', invoice.paidAt ? formatShortDate(invoice.paidAt, language, t) : '')
+                  .replace('{account}', paidAccountName || '-')}
+              </span>
+              <br />
+              <span className="text-xs">{iv.paidLocked}</span>
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(iv.confirmUnpaid)) void run(() => markInvoiceUnpaid(invoice.id))
+            }}
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-green-300 bg-white px-4 py-2 font-medium text-green-800 hover:bg-green-100"
+          >
+            <RotateCcw className="h-4 w-4" />
+            {iv.markUnpaid}
+          </button>
+        </div>
+      )}
+
+      {invoice && !locked && paying && (
+        <PaidForm
+          invoice={invoice}
+          accounts={accounts.filter((account) => account.currency === invoice.currency)}
+          categories={incomeCategories}
+          onClose={() => setPaying(false)}
+        />
       )}
 
       {addingCustomer && (
@@ -363,16 +443,27 @@ function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: Invoic
                 )
               })}
             </ul>
-            <button
-              type="button"
-              onClick={() =>
-                setRows((current) => [...current, { id: createId(), description: '', quantity: '1', price: '' }])
-              }
-              className="mt-3 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-primary hover:bg-primary/10"
-            >
-              <Plus className="h-4 w-4" />
-              {iv.addItem}
-            </button>
+            <div className="mt-3 flex flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() =>
+                  setRows((current) => [...current, { id: createId(), description: '', quantity: '1', price: '' }])
+                }
+                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-primary hover:bg-primary/10"
+              >
+                <Plus className="h-4 w-4" />
+                {iv.addItem}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPicking((open) => !open)}
+                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-primary hover:bg-primary/10"
+              >
+                <Package className="h-4 w-4" />
+                {iv.fromLibrary}
+              </button>
+            </div>
+            {picking && <LibraryPicker catalog={catalog} currency={currency} rate={rate} onPick={addFromLibrary} />}
 
             {/* Totals */}
             <div className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4 sm:flex-row sm:justify-between">
@@ -448,9 +539,20 @@ function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: Invoic
 
           {!locked && (
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {invoice && (
                   <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaying(true)
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                      }}
+                      className="flex items-center gap-1.5 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+                    >
+                      <CircleCheck className="h-4 w-4" />
+                      {iv.markPaid}
+                    </button>
                     <button
                       type="button"
                       onClick={() => void run(() => setInvoiceSent(invoice.id, invoice.status !== 'sent'))}
@@ -488,5 +590,205 @@ function InvoiceForm({ invoice, customers, nextNumber, defaultCurrency }: Invoic
         </fieldset>
       </form>
     </div>
+  )
+}
+
+// The price of a library item in the invoice currency (null = cannot convert: no saved rate).
+function libraryPrice(item: CatalogItem, currency: Currency, rate: number | null): number | null {
+  if (item.currency === currency) return item.priceMinor
+  return rate ? convertWithRate(item.priceMinor, item.currency, currency, rate) : null
+}
+
+type LibraryPickerProps = {
+  catalog: CatalogItem[]
+  currency: Currency
+  rate: number | null
+  onPick: (item: CatalogItem) => void
+}
+
+function LibraryPicker({ catalog, currency, rate, onPick }: LibraryPickerProps) {
+  const { t } = useLanguage()
+  const iv = t.invoices
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const shown = needle ? catalog.filter((item) => item.name.toLowerCase().includes(needle)) : catalog
+
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 p-3">
+      {catalog.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          {iv.libraryEmpty}{' '}
+          <RouterLink to="/invoices/items" className="font-medium text-primary">
+            {t.items.title}
+          </RouterLink>
+        </p>
+      ) : (
+        <>
+          <div className="relative mb-2">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              aria-label={t.items.search}
+              placeholder={t.items.search}
+              value={query}
+              autoFocus
+              onChange={(event) => setQuery(event.target.value)}
+              className={`${inputClass} pl-9`}
+            />
+          </div>
+          <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto">
+            {shown.map((item) => {
+              const price = libraryPrice(item, currency, rate)
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => onPick(item)}
+                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-slate-50"
+                  >
+                    <Package className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">
+                      {price === null
+                        ? formatMoney(item.priceMinor, item.currency)
+                        : `${item.currency === currency ? '' : '≈ '}${formatMoney(price, currency)}`}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+type PaidFormProps = {
+  invoice: Invoice
+  accounts: Account[] // active accounts in the invoice currency
+  categories: Category[] // active income categories
+  onClose: () => void
+}
+
+// "Mark as paid": choose where the money arrived. This adds one income transaction.
+function PaidForm({ invoice, accounts, categories, onClose }: PaidFormProps) {
+  const { t, language } = useLanguage()
+  const iv = t.invoices
+  const [today] = useState(() => toISODate(new Date()))
+  const defaultCategory =
+    categories.find((category) => category.nameEn === 'Business Income') ?? categories[0]
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '')
+  const [categoryId, setCategoryId] = useState(defaultCategory?.id ?? '')
+  const [paidDate, setPaidDate] = useState(today)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const total = invoiceTotals(invoice).total
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      await markInvoicePaid(invoice.id, { accountId, categoryId, paidDate })
+      onClose()
+    } catch (caught) {
+      setError(getErrorMessage(caught, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <SectionCard title={iv.markPaid} subtitle={iv.paidHint.replace('{amount}', formatMoney(total, invoice.currency))}>
+      {accounts.length === 0 ? (
+        <div className="space-y-3 text-sm">
+          <p className="rounded-xl bg-amber-50 p-3 text-amber-800">
+            {iv.noAccountInCurrency.replace('{currency}', invoice.currency)}
+          </p>
+          <div className="flex gap-2">
+            <RouterLink to="/accounts/new" className="rounded-xl bg-primary px-4 py-2 font-semibold text-white">
+              {iv.addAccount}
+            </RouterLink>
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-4 py-2">
+              {t.customers.cancel}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="paid-account" className={labelClass}>
+                {iv.paidTo}
+              </label>
+              <select
+                id="paid-account"
+                value={accountId}
+                onChange={(event) => setAccountId(event.target.value)}
+                className={inputClass}
+              >
+                {accounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="paid-category" className={labelClass}>
+                {iv.paidCategory}
+              </label>
+              <select
+                id="paid-category"
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
+                className={inputClass}
+              >
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {language === 'km' ? category.nameKm : category.nameEn}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="paid-date" className={labelClass}>
+                {iv.paidDate}
+              </label>
+              <input
+                id="paid-date"
+                type="date"
+                value={paidDate}
+                onChange={(event) => setPaidDate(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="flex items-center gap-1.5 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+            >
+              <CircleCheck className="h-4 w-4" />
+              {iv.confirmPaid}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {t.customers.cancel}
+            </button>
+          </div>
+        </form>
+      )}
+    </SectionCard>
   )
 }

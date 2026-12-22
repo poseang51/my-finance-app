@@ -32,6 +32,7 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   INVOICE_NOT_FOUND: 'invoiceNotFound',
   INVOICE_NO_ITEMS: 'invoiceNoItems',
   INVOICE_PAID: 'invoicePaid',
+  INVOICE_ACCOUNT_CURRENCY: 'invoiceAccountCurrency',
 }
 
 // Turns any error into a message in the current language.

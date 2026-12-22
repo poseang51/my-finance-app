@@ -169,9 +169,13 @@ export async function updateTransfer(id: string, input: TransferInput): Promise<
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  await db.transaction('rw', db.transactions, async () => {
+  await db.transaction('rw', db.transactions, db.invoices, async () => {
     await getTransaction(id)
     await db.transactions.delete(id)
+    // If this was the income of a paid invoice, that invoice is no longer paid.
+    await db.invoices
+      .filter((invoice) => invoice.paidTransactionId === id)
+      .modify({ status: 'sent', paidAt: null, paidTransactionId: null, updatedAt: new Date().toISOString() })
   })
 }
 

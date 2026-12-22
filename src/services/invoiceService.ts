@@ -1,5 +1,5 @@
 import { db } from '../database/db'
-import type { BusinessProfile, Customer, Invoice, InvoiceItem, InvoiceStatus, ISODate } from '../types/database'
+import type { BusinessProfile, Customer, Invoice, InvoiceItem, InvoiceStatus, ISODate, CatalogItem, Transaction } from '../types/database'
 import type { Currency } from '../types/finance'
 import { createId } from '../utils/id'
 import { assertISODate, assertWholeNumber, FinanceError } from './errors'
@@ -8,7 +8,7 @@ import { getSetting, setSetting } from './settingsService'
 // ============================================================
 // Invoices you send to your customers.
 // An invoice does NOT change your balances by itself. Only when you mark it
-// "paid" (next step) does the app record the money as income.
+// "paid" does the app record the money as income.
 // ============================================================
 
 // ---------- business profile ----------
@@ -206,4 +206,97 @@ export async function deleteInvoice(id: string): Promise<void> {
     if (existing?.status === 'paid') throw new FinanceError('INVOICE_PAID')
     await db.invoices.delete(id)
   })
+}
+
+// ---------- paid -> income ----------
+
+export type MarkPaidInput = { accountId: string; categoryId: string; paidDate: ISODate }
+
+// Mark an invoice paid: one income transaction (the invoice total) is added to
+// the chosen account. The account must be in the invoice's currency.
+export async function markInvoicePaid(id: string, input: MarkPaidInput): Promise<void> {
+  assertISODate(input.paidDate)
+  await db.transaction('rw', [db.invoices, db.customers, db.accounts, db.categories, db.transactions], async () => {
+    const invoice = await db.invoices.get(id)
+    if (!invoice) throw new FinanceError('INVOICE_NOT_FOUND')
+    if (invoice.status === 'paid') throw new FinanceError('INVOICE_PAID')
+    const account = await db.accounts.get(input.accountId)
+    if (!account) throw new FinanceError('ACCOUNT_NOT_FOUND')
+    if (account.status !== 'active') throw new FinanceError('ACCOUNT_ARCHIVED')
+    if (account.currency !== invoice.currency) throw new FinanceError('INVOICE_ACCOUNT_CURRENCY')
+    const category = await db.categories.get(input.categoryId)
+    if (!category) throw new FinanceError('CATEGORY_NOT_FOUND')
+    if (category.type !== 'income') throw new FinanceError('CATEGORY_TYPE_MISMATCH')
+
+    const customer = invoice.customerId ? await db.customers.get(invoice.customerId) : undefined
+    const now = new Date().toISOString()
+    const income: Transaction = {
+      id: createId(),
+      type: 'income',
+      accountId: account.id,
+      categoryId: category.id,
+      amountMinor: invoiceTotals(invoice).total,
+      currency: invoice.currency,
+      transactionDate: input.paidDate,
+      note: customer ? `${invoice.number} · ${customer.name}` : invoice.number,
+      destinationAccountId: null,
+      destinationAmountMinor: null,
+      destinationCurrency: null,
+      exchangeRate: null,
+      transferGroupId: null,
+      createdAt: now,
+      updatedAt: now,
+    }
+    await db.transactions.add(income)
+    await db.invoices.update(id, {
+      status: 'paid',
+      paidAt: input.paidDate,
+      paidTransactionId: income.id,
+      updatedAt: now,
+    })
+  })
+}
+
+// Undo "paid": the income transaction is deleted and the invoice is "sent" again.
+export async function markInvoiceUnpaid(id: string): Promise<void> {
+  await db.transaction('rw', db.invoices, db.transactions, async () => {
+    const invoice = await db.invoices.get(id)
+    if (!invoice) throw new FinanceError('INVOICE_NOT_FOUND')
+    if (invoice.status !== 'paid') return
+    if (invoice.paidTransactionId) await db.transactions.delete(invoice.paidTransactionId)
+    await db.invoices.update(id, {
+      status: 'sent',
+      paidAt: null,
+      paidTransactionId: null,
+      updatedAt: new Date().toISOString(),
+    })
+  })
+}
+
+// ---------- items library ----------
+
+export type CatalogItemInput = Pick<CatalogItem, 'name' | 'currency' | 'priceMinor'>
+
+function cleanCatalogItem(input: CatalogItemInput): CatalogItemInput {
+  const name = input.name.trim()
+  if (!name) throw new FinanceError('INVALID_NAME')
+  assertWholeNumber(input.priceMinor)
+  if (input.priceMinor < 0) throw new FinanceError('INVALID_AMOUNT')
+  return { name, currency: input.currency, priceMinor: input.priceMinor }
+}
+
+export async function createCatalogItem(input: CatalogItemInput): Promise<string> {
+  const now = new Date().toISOString()
+  const item: CatalogItem = { id: createId(), ...cleanCatalogItem(input), createdAt: now, updatedAt: now }
+  await db.catalog_items.add(item)
+  return item.id
+}
+
+export async function updateCatalogItem(id: string, input: CatalogItemInput): Promise<void> {
+  await db.catalog_items.update(id, { ...cleanCatalogItem(input), updatedAt: new Date().toISOString() })
+}
+
+// Deleting a library item never changes invoices (each invoice keeps its own copy).
+export async function deleteCatalogItem(id: string): Promise<void> {
+  await db.catalog_items.delete(id)
 }
