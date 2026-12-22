@@ -7,7 +7,9 @@
 // short "access token" (valid about 1 hour). It is kept only in memory, never saved.
 
 // Your Google Client ID (public, not a secret). Set it in Google Cloud Console > Clients.
-export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
+// It only works from the addresses allowed in Google Cloud (github.io and localhost:5173).
+export const GOOGLE_CLIENT_ID: string =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID || '176515436479-ia6e3hkloa7sbot0bea3s5ads178f406.apps.googleusercontent.com'
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const API = 'https://www.googleapis.com/drive/v3'
