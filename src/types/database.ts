@@ -214,7 +214,10 @@ export type BusinessProfile = {
   phone: string
   email: string
   address: string
-  paymentInfo: string // e.g. "ABA: 000 123 456 (SOK DARA)"
+  paymentInfo: string // bank accounts, e.g. "ABA: 000 123 456 (SOK DARA)"
+  paymentTerms: string // e.g. "Cash or KHQR. 50% deposit before installation."
+  paymentQr: string | null // ABA / KHQR picture (data URL)
+  signature: string | null // seller signature picture (data URL)
   logo: string | null // small image as a data URL
   invoicePrefix: string // "INV-"
 }

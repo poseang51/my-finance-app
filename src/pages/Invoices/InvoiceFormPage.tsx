@@ -204,9 +204,10 @@ function InvoiceForm({
         taxPercent: tax,
         note,
       }
+      let savedId = invoice?.id
       if (invoice) await updateInvoice(invoice.id, input)
-      else await createInvoice(input)
-      navigate('/invoices')
+      else savedId = await createInvoice(input)
+      navigate(`/invoices/${savedId}`)
     } catch (caught) {
       setError(getErrorMessage(caught, t))
     } finally {
@@ -227,9 +228,12 @@ function InvoiceForm({
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <RouterLink to="/invoices" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+      <RouterLink
+        to={invoice ? `/invoices/${invoice.id}` : '/invoices'}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+      >
         <ArrowLeft className="h-4 w-4" />
-        {iv.title}
+        {invoice ? iv.preview : iv.title}
       </RouterLink>
 
       {invoice && locked && (

@@ -36,6 +36,9 @@ export const InvoiceFormPage = lazy(() =>
   import('./Invoices/InvoiceFormPage').then((m) => ({ default: m.InvoiceFormPage })),
 )
 export const CustomersPage = lazy(() => import('./Invoices/CustomersPage').then((m) => ({ default: m.CustomersPage })))
+export const InvoiceViewPage = lazy(() =>
+  import('./Invoices/InvoiceViewPage').then((m) => ({ default: m.InvoiceViewPage })),
+)
 export const ItemsPage = lazy(() => import('./Invoices/ItemsPage').then((m) => ({ default: m.ItemsPage })))
 export const BusinessPage = lazy(() => import('./Invoices/BusinessPage').then((m) => ({ default: m.BusinessPage })))
 export const SettingsPage = lazy(() => import('./Settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))

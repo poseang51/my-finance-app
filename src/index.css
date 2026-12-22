@@ -105,3 +105,27 @@ html.dark .recharts-default-tooltip {
   background-color: var(--card) !important;
   border-color: #364256 !important;
 }
+/* ---------- Invoice printing ----------
+   While an invoice is printed, only #invoice-print-portal is shown, on A4 with no margin. */
+#invoice-print-portal {
+  display: none;
+}
+@media print {
+  html.print-invoice body > *:not(#invoice-print-portal) {
+    display: none !important;
+  }
+  html.print-invoice #invoice-print-portal {
+    display: block;
+  }
+  html.print-invoice #invoice-print-portal > div {
+    min-height: 1120px !important;
+  }
+  html.print-invoice,
+  html.print-invoice body {
+    background: #ffffff !important;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

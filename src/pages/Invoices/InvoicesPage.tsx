@@ -164,7 +164,7 @@ export function InvoicesPage() {
               {shown.map(({ invoice, status, total, customer }) => (
                 <li key={invoice.id}>
                   <RouterLink
-                    to={`/invoices/${invoice.id}/edit`}
+                    to={`/invoices/${invoice.id}`}
                     className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-slate-50"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

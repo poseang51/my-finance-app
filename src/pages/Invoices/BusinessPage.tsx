@@ -1,20 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, CircleCheck, ImagePlus } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowLeft, CircleCheck, ImagePlus, PenLine, QrCode } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { SectionCard } from '../../components/common/SectionCard'
+import { SignaturePad } from '../../components/invoice/SignaturePad'
 import { useLanguage } from '../../hooks/useLanguage'
 import { getBusinessProfile, resizeLogo, saveBusinessProfile } from '../../services/invoiceService'
 import type { BusinessProfile } from '../../types/database'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { inputClass, labelClass } from '../Transactions/TransactionFormPage'
 
-// Your business details, printed at the top of every invoice.
+// Your business details, printed on every invoice.
 export function BusinessPage() {
   const profile = useLiveQuery(getBusinessProfile)
   if (!profile) return null
   return <BusinessForm initial={profile} />
 }
+
+type ImageKey = 'logo' | 'paymentQr' | 'signature'
 
 function BusinessForm({ initial }: { initial: BusinessProfile }) {
   const { t } = useLanguage()
@@ -22,18 +25,17 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [drawing, setDrawing] = useState(false)
 
-  const set = (key: keyof BusinessProfile) => (value: string) => {
-    setForm((current) => ({ ...current, [key]: value }))
+  const update = (change: Partial<BusinessProfile>) => {
+    setForm((current) => ({ ...current, ...change }))
     setSaved(false)
   }
 
-  async function handleLogo(file: File | undefined) {
+  async function handleImage(key: ImageKey, file: File | undefined, maxSize: number) {
     if (!file) return
     try {
-      const logo = await resizeLogo(file)
-      setForm((current) => ({ ...current, logo }))
-      setSaved(false)
+      update({ [key]: await resizeLogo(file, maxSize) })
     } catch (caught) {
       setError(getErrorMessage(caught, t))
     }
@@ -58,10 +60,57 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
       <input
         id={`business-${key}`}
         value={form[key]}
-        onChange={(event) => set(key)(event.target.value)}
+        onChange={(event) => update({ [key]: event.target.value })}
         className={inputClass}
       />
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  )
+
+  const textArea = (key: 'address' | 'paymentInfo' | 'paymentTerms', label: string, hint?: string, rows = 2) => (
+    <div>
+      <label htmlFor={`business-${key}`} className={labelClass}>
+        {label}
+      </label>
+      <textarea
+        id={`business-${key}`}
+        rows={rows}
+        value={form[key]}
+        placeholder={hint}
+        onChange={(event) => update({ [key]: event.target.value })}
+        className={inputClass}
+      />
+    </div>
+  )
+
+  // A picture box with "choose" and "remove" buttons.
+  const picture = (key: ImageKey, icon: ReactNode, chooseLabel: string, maxSize: number, extra?: ReactNode) => (
+    <div className="flex items-center gap-4">
+      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+        {form[key] ? <img src={form[key]} alt="" className="h-full w-full object-contain" /> : icon}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <label className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary">
+          {chooseLabel}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            data-image={key}
+            onChange={(event) => void handleImage(key, event.target.files?.[0], maxSize)}
+          />
+        </label>
+        {extra}
+        {form[key] && (
+          <button
+            type="button"
+            onClick={() => update({ [key]: null })}
+            className="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+          >
+            {b.removeLogo}
+          </button>
+        )}
+      </div>
     </div>
   )
 
@@ -71,89 +120,76 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
         <ArrowLeft className="h-4 w-4" />
         {b.back}
       </RouterLink>
-      <SectionCard title={b.title} subtitle={b.subtitle}>
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <div className="flex items-center gap-4">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-              {form.logo ? (
-                <img src={form.logo} alt={b.logo} className="h-full w-full object-contain" />
-              ) : (
-                <ImagePlus className="h-7 w-7 text-slate-400" />
-              )}
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <SectionCard title={b.title} subtitle={b.subtitle}>
+          <div className="space-y-5">
+            {picture('logo', <ImagePlus className="h-7 w-7 text-slate-400" />, b.chooseLogo, 256)}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {field('name', b.name)}
+              {field('phone', b.phone)}
+              {field('email', b.email)}
+              {field('invoicePrefix', b.prefix, b.prefixHint)}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <label className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary">
-                {b.chooseLogo}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(event) => void handleLogo(event.target.files?.[0])}
-                />
-              </label>
-              {form.logo && (
-                <button
-                  type="button"
-                  onClick={() => setForm((current) => ({ ...current, logo: null }))}
-                  className="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-                >
-                  {b.removeLogo}
-                </button>
-              )}
+            {textArea('address', b.address)}
+          </div>
+        </SectionCard>
+
+        <SectionCard title={b.paymentTitle} subtitle={b.paymentSubtitle}>
+          <div className="space-y-5">
+            {textArea('paymentTerms', b.paymentTerms, b.paymentTermsHint)}
+            {textArea('paymentInfo', b.paymentInfo, b.paymentInfoHint, 3)}
+            <div>
+              <span className={labelClass}>{b.qr}</span>
+              {picture('paymentQr', <QrCode className="h-8 w-8 text-slate-400" />, b.chooseQr, 600)}
+              <p className="mt-2 text-xs text-slate-500">{b.qrHint}</p>
             </div>
           </div>
+        </SectionCard>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {field('name', b.name)}
-            {field('phone', b.phone)}
-            {field('email', b.email)}
-            {field('invoicePrefix', b.prefix, b.prefixHint)}
-          </div>
-          <div>
-            <label htmlFor="business-address" className={labelClass}>
-              {b.address}
-            </label>
-            <textarea
-              id="business-address"
-              rows={2}
-              value={form.address}
-              onChange={(event) => set('address')(event.target.value)}
-              className={inputClass}
+        <SectionCard title={b.signature} subtitle={b.signatureHint}>
+          {drawing ? (
+            <SignaturePad
+              onDone={(signature) => {
+                update({ signature })
+                setDrawing(false)
+              }}
+              onCancel={() => setDrawing(false)}
             />
-          </div>
-          <div>
-            <label htmlFor="business-payment" className={labelClass}>
-              {b.paymentInfo}
-            </label>
-            <textarea
-              id="business-payment"
-              rows={2}
-              value={form.paymentInfo}
-              placeholder={b.paymentInfoHint}
-              onChange={(event) => set('paymentInfo')(event.target.value)}
-              className={inputClass}
-            />
-          </div>
+          ) : (
+            picture(
+              'signature',
+              <PenLine className="h-7 w-7 text-slate-400" />,
+              b.chooseImage,
+              400,
+              <button
+                type="button"
+                onClick={() => setDrawing(true)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary"
+              >
+                {b.draw}
+              </button>,
+            )
+          )}
+        </SectionCard>
 
-          {error && (
-            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </p>
-          )}
-          {saved && (
-            <p role="status" className="flex items-center gap-2 rounded-xl bg-green-50 p-3 text-sm text-green-800">
-              <CircleCheck className="h-5 w-5" />
-              {b.saved}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
-          >
-            {b.save}
-          </button>
-        </form>
-      </SectionCard>
+        {error && (
+          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        {saved && (
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-green-50 p-3 text-sm text-green-800">
+            <CircleCheck className="h-5 w-5" />
+            {b.saved}
+          </p>
+        )}
+        <button
+          type="submit"
+          className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
+        >
+          {b.save}
+        </button>
+      </form>
     </div>
   )
 }

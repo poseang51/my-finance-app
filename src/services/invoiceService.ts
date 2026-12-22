@@ -19,6 +19,9 @@ export const EMPTY_PROFILE: BusinessProfile = {
   email: '',
   address: '',
   paymentInfo: '',
+  paymentTerms: '',
+  paymentQr: null,
+  signature: null,
   logo: null,
   invoicePrefix: 'INV-',
 }
@@ -37,14 +40,15 @@ export async function saveBusinessProfile(profile: BusinessProfile): Promise<voi
     email: profile.email.trim(),
     address: profile.address.trim(),
     paymentInfo: profile.paymentInfo.trim(),
+    paymentTerms: profile.paymentTerms.trim(),
     invoicePrefix: profile.invoicePrefix.trim() || 'INV-',
   })
 }
 
-// Make a logo small (max 256 px) so it does not make backups and sync big.
-export async function resizeLogo(file: File): Promise<string> {
+// Make a picture small (logo 256 px, QR code 600 px) so it does not make backups and sync big.
+export async function resizeLogo(file: File, maxSize = 256): Promise<string> {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)
