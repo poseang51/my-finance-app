@@ -4,6 +4,7 @@ import { PinSettingsCard } from '../../components/security/PinSettingsCard'
 import { AppearanceCard } from '../../components/settings/AppearanceCard'
 import { AppInfoCard } from '../../components/settings/AppInfoCard'
 import { SyncCard } from '../../components/settings/SyncCard'
+import { MenuSettingsCard } from '../../components/settings/MenuSettingsCard'
 import { CurrencySettingsCard } from '../../components/settings/CurrencySettingsCard'
 import { BackupReminderCard, DeleteAllDataCard } from '../../components/settings/DataSettingsCards'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -59,6 +60,7 @@ export function SettingsPage() {
           <>
             <CurrencySettingsCard />
             <AppearanceCard />
+            <MenuSettingsCard />
           </>
         )}
         {tab === 'sync' && <SyncCard />}

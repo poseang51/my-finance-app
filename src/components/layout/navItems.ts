@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BookOpen,
   BanknoteArrowDown,
   BanknoteArrowUp,
   DatabaseBackup,
@@ -23,6 +24,7 @@ export type NavItem = {
   icon: LucideIcon
   phase: number // the development phase in which this page will be built
   match?: string[] // also active on pages under these paths
+  feature?: 'sales' // can be hidden in Settings
 }
 
 // Is this menu item the current page?
@@ -41,11 +43,12 @@ export const navItems: NavItem[] = [
   { path: '/budgets', labelKey: 'budgets', icon: Target, phase: 6 },
   { path: '/recurring', labelKey: 'recurring', icon: Repeat, phase: 11 },
   // Sales: quotations, invoices, customers, items and business info (tabs inside).
-  { path: '/invoices', labelKey: 'sales', icon: Store, phase: 12, match: ['/invoices', '/quotations'] },
+  { path: '/invoices', labelKey: 'sales', icon: Store, phase: 12, match: ['/invoices', '/quotations'], feature: 'sales' },
   { path: '/savings', labelKey: 'savings', icon: PiggyBank, phase: 6 },
   { path: '/reports', labelKey: 'reports', icon: TrendingUp, phase: 7 },
   { path: '/backup', labelKey: 'backup', icon: DatabaseBackup, phase: 8 },
   { path: '/settings', labelKey: 'settings', icon: Settings, phase: 8 },
+  { path: '/guide', labelKey: 'guide', icon: BookOpen, phase: 13 },
 ]
 
 // Quick actions: shown behind the "+" button on mobile.

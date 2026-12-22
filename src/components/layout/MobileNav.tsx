@@ -2,6 +2,7 @@ import { Ellipsis, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
+import { useVisibleNav } from '../../hooks/useVisibleNav'
 import { BottomSheet } from '../common/BottomSheet'
 import { actionItems, isNavActive, mobileMoreItems, mobileTabPaths, navItems, type NavItem } from './navItems'
 
@@ -21,7 +22,8 @@ export function MobileNav() {
 
   const tabs = navItems.filter((item) => mobileTabPaths.includes(item.path))
   const [firstTab, secondTab, thirdTab] = tabs
-  const isMoreActive = mobileMoreItems.some((item) => item.path === pathname)
+  const moreItems = useVisibleNav(mobileMoreItems)
+  const isMoreActive = moreItems.some((item) => isNavActive(item, pathname))
 
   function closeSheet() {
     setOpenSheet('none')
@@ -117,7 +119,7 @@ export function MobileNav() {
         closeLabel={t.nav.close}
         onClose={closeSheet}
       >
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{mobileMoreItems.map(renderSheetItem)}</div>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{moreItems.map(renderSheetItem)}</div>
       </BottomSheet>
     </>
   )

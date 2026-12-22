@@ -28,6 +28,7 @@ import {
   ReportsPage,
   SavingsPage,
   SettingsPage,
+  GuidePage,
   TransactionFormPage,
   TransactionsPage,
   TransferPage,
@@ -40,6 +41,7 @@ import {
 // Pages that are already built.
 const builtPages = [
   { path: '/settings', element: <SettingsPage /> },
+  { path: '/guide', element: <GuidePage /> },
   { path: '/recurring', element: <RecurringPage /> },
   { path: '/invoices', element: <InvoicesPage /> },
   { path: '/invoices/new', element: <InvoiceFormPage /> },

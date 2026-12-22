@@ -107,6 +107,8 @@ export type AppSettings = {
   autoLockMinutes: number
   // Show a reminder when the last backup is older than this many days. 0 = off.
   backupReminderDays: number
+  // Show the Sales menu (quotations, invoices …). Turn off if you do not run a business.
+  showSalesMenu: boolean
 }
 
 export type PinLockRecord = {
@@ -122,6 +124,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   pinLock: null,
   autoLockMinutes: 5,
   backupReminderDays: 7,
+  showSalesMenu: true,
 }
 
 const SEEDED_KEY = 'defaultsSeededAt'

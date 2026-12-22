@@ -24,6 +24,7 @@ export const en = {
     invoices: 'Invoices',
     quotations: 'Quotations',
     sales: 'Sales',
+    guide: 'Getting started',
     savings: 'Savings Goals',
     reports: 'Reports',
     backup: 'Backup & Restore',
@@ -415,6 +416,99 @@ export const en = {
     preparing: 'Preparing…',
     imageSaved: 'The invoice picture was downloaded.',
     shareFailed: 'Could not make the invoice picture. Use Print / PDF instead.',
+  },
+  guide: {
+    heading: 'Welcome! Start here',
+    intro: 'Nine short steps to use MY FINANCE APP. Your money records stay on this device. Nobody else can see them.',
+    steps: {
+      install: {
+        title: 'Install the app',
+        action: '',
+        points: [
+          'Android (Chrome): tap ⋮ then "Add to Home screen" or "Install app".',
+          'iPhone / iPad (Safari): tap Share then "Add to Home Screen".',
+          'Computer (Chrome / Edge): click the install icon at the right of the address bar.',
+          'After that it opens like a normal app and works without internet.'
+        ]
+      },
+      accounts: {
+        title: 'Set up your accounts',
+        action: 'Open Accounts',
+        points: [
+          'Accounts are where your money is: cash, ABA, ACLEDA, Wing …',
+          'Type how much is in each one today as the opening balance.',
+          'USD and KHR are separate accounts. Delete or hide the ones you do not use.'
+        ]
+      },
+      record: {
+        title: 'Record income and expenses',
+        action: 'Add an expense',
+        points: [
+          'Tap + (bottom middle on phones) every time money comes in or goes out.',
+          'Choose the account and a category, e.g. Food, Transport, Salary.',
+          'The Dashboard and Reports show where your money goes.'
+        ]
+      },
+      transfer: {
+        title: 'Move money between accounts',
+        action: 'Open Transfer',
+        points: [
+          'Use Transfer, not an expense, when you move money from cash to the bank or back.',
+          'USD ↔ KHR: type the rate you really got. Save your usual rate in Settings.'
+        ]
+      },
+      plan: {
+        title: 'Budgets, savings goals and repeating payments',
+        action: 'Open Budgets',
+        points: [
+          'Budgets: set a monthly limit for a category and see how much is left.',
+          'Savings goals: save step by step for a phone, a trip …',
+          'Repeating: rent, internet, salary … are reminded every month.'
+        ]
+      },
+      sales: {
+        title: 'Sales (for a business)',
+        action: 'Show or hide the Sales menu',
+        points: [
+          'Quotations, invoices, customers, items library and a sales report.',
+          'When an invoice is paid, the income is added to your account by itself.',
+          'You do not sell anything? Hide the Sales menu in Settings → General.'
+        ]
+      },
+      backup: {
+        title: 'Make a backup',
+        action: 'Open Backup & Restore',
+        points: [
+          'Your records live only in this browser. Clearing browser data or losing the phone deletes them.',
+          'Make an encrypted backup file with a password you remember, and keep it somewhere safe.',
+          'The app reminds you when your last backup is old.'
+        ]
+      },
+      sync: {
+        title: 'Use the app on more devices (optional)',
+        action: 'Open Sync settings',
+        points: [
+          'Sync keeps phone and computer the same, end-to-end encrypted.',
+          'Each person uses their own GitHub account and token. Never use someone else\'s.',
+          'The sync password encrypts your data. Without it nobody can read it, not even GitHub.'
+        ]
+      },
+      privacy: {
+        title: 'Keep it private',
+        action: 'Set a PIN',
+        points: [
+          'Set a PIN so others cannot open the app on your phone.',
+          'Never share your token, sync password or backup password, also not with friends.'
+        ]
+      }
+    }
+  },
+  menuSettings: {
+    title: 'Sales menu',
+    subtitle: 'Quotations, invoices, customers and the sales report',
+    show: 'Show',
+    hide: 'Hide',
+    hint: 'Hide it if you do not sell anything. Nothing is deleted; it comes back when you choose Show.',
   },
   salesReport: {
     tab: 'Report',

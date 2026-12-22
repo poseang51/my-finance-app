@@ -2,12 +2,14 @@ import { Wallet, WifiOff } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 import { APP_VERSION } from '../../appInfo'
+import { useVisibleNav } from '../../hooks/useVisibleNav'
 import { isNavActive, navItems } from './navItems'
 
 // Left sidebar, visible on large screens (lg = 1024px and wider).
 export function Sidebar() {
   const { t } = useLanguage()
   const { pathname } = useLocation()
+  const menu = useVisibleNav(navItems)
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy pt-[env(safe-area-inset-top)] text-slate-300 lg:flex print:hidden">
@@ -25,7 +27,7 @@ export function Sidebar() {
       {/* Menu */}
       <nav aria-label={t.nav.mainMenu} className="flex-1 overflow-y-auto px-3 py-2">
         <ul className="space-y-1">
-          {navItems.map((item) => {
+          {menu.map((item) => {
             const Icon = item.icon
             return (
               <li key={item.path}>
