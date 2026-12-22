@@ -196,6 +196,7 @@ export type Invoice = {
   status: InvoiceStatus
   paidAt: ISODate | null
   paidTransactionId: string | null // the income transaction made when it was paid
+  quick?: boolean // made with Quick sale (sold and paid at once, e.g. at the shop counter)
   createdAt: ISODateTime
   updatedAt: ISODateTime
 }

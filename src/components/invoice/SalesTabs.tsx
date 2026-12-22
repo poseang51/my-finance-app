@@ -1,11 +1,13 @@
-import { BarChart3, Building2,ClipboardList, FileText, Package, Users, type LucideIcon } from 'lucide-react'
+import { BarChart3, Building2, CalendarCheck, ClipboardList, FileText, Package, ShoppingCart, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 
-// The tabs at the top of every "Sales" page: quotations, invoices, customers, items, business info.
+// The tabs at the top of every "Sales" page: quick sale, today, quotations, invoices, report, customers, items, business info.
 export function SalesTabs() {
   const { t } = useLanguage()
   const tabs: { to: string; label: string; icon: LucideIcon }[] = [
+    { to: '/invoices/quick', label: t.quickSale.tab, icon: ShoppingCart },
+    { to: '/invoices/today', label: t.dailyReport.tab, icon: CalendarCheck },
     { to: '/quotations', label: t.quotations.title, icon: ClipboardList },
     { to: '/invoices', label: t.invoices.title, icon: FileText },
     { to: '/invoices/report', label: t.salesReport.tab, icon: BarChart3 },

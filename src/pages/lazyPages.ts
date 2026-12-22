@@ -48,6 +48,12 @@ export const QuotationFormPage = lazy(() =>
 export const QuotationViewPage = lazy(() =>
   import('./Quotations/QuotationViewPage').then((m) => ({ default: m.QuotationViewPage })),
 )
+export const QuickSalePage = lazy(() =>
+  import('./Invoices/QuickSalePage').then((m) => ({ default: m.QuickSalePage })),
+)
+export const DailyReportPage = lazy(() =>
+  import('./Invoices/DailyReportPage').then((m) => ({ default: m.DailyReportPage })),
+)
 export const SalesReportPage = lazy(() =>
   import('./Invoices/SalesReportPage').then((m) => ({ default: m.SalesReportPage })),
 )

@@ -309,6 +309,41 @@ export async function markInvoicePaid(id: string, input: MarkPaidInput): Promise
   })
 }
 
+// ---------- quick sale ----------
+
+export type QuickSaleInput = {
+  customerId: string | null // null = walk-in customer
+  currency: Currency
+  items: InvoiceItem[]
+  discountMinor: number
+  accountId: string // where the money goes (Cash, ABA …)
+  categoryId: string // income category, e.g. Business Income
+  date: ISODate
+}
+
+// Quick sale: one paid invoice (the receipt) + one income transaction, in one step.
+// It shows up in Invoices, the Sales report and the account balance like any paid invoice.
+export async function createQuickSale(input: QuickSaleInput): Promise<string> {
+  const id = await createInvoice({
+    customerId: input.customerId,
+    currency: input.currency,
+    issueDate: input.date,
+    dueDate: null,
+    items: input.items,
+    discountMinor: input.discountMinor,
+    taxPercent: 0,
+    note: '',
+  })
+  try {
+    await db.invoices.update(id, { quick: true })
+    await markInvoicePaid(id, { accountId: input.accountId, categoryId: input.categoryId, paidDate: input.date })
+  } catch (caught) {
+    await db.invoices.delete(id) // nothing half-saved
+    throw caught
+  }
+  return id
+}
+
 // Undo "paid": the income transaction is deleted and the invoice is "sent" again.
 export async function markInvoiceUnpaid(id: string): Promise<void> {
   await db.transaction('rw', db.invoices, db.transactions, async () => {

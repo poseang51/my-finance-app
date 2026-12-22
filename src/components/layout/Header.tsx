@@ -32,6 +32,8 @@ export function Header() {
     [/^\/invoices\/business$/, t.business.title],
     [/^\/invoices\/items$/, t.items.title],
     [/^\/invoices\/report$/, t.salesReport.title],
+    [/^\/invoices\/quick$/, t.quickSale.title],
+    [/^\/invoices\/today$/, t.dailyReport.title],
     [/^\/invoices\/[^/]+\/edit$/, t.invoices.editTitle],
     [/^\/invoices\/[^/]+$/, t.invoices.previewTitle],
     [/^\/quotations\/new$/, t.quotations.newTitle],
