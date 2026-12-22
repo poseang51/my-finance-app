@@ -11,8 +11,7 @@ import {
   type SyncErrorCode,
 } from '../../services/sync/syncService'
 import { inputClass, labelClass } from '../../pages/Transactions/TransactionFormPage'
-
-const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=MY%20FINANCE%20APP%20sync'
+import { TOKEN_URL, TokenGuide } from '../settings/TokenGuide'
 
 const markWelcomeDone = () => {
   localStorage.removeItem(SIGNED_OUT_KEY)
@@ -131,6 +130,7 @@ export function WelcomeScreen() {
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </p>
+                <TokenGuide />
                 <div>
                   <label htmlFor="welcome-token" className={labelClass}>
                     {t.sync.token}

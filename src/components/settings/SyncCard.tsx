@@ -15,10 +15,7 @@ import {
 } from '../../services/sync/syncService'
 import { inputClass, labelClass } from '../../pages/Transactions/TransactionFormPage'
 import { SectionCard } from '../common/SectionCard'
-
-// GitHub page that creates a token with only the "gist" permission.
-const TOKEN_URL =
-  'https://github.com/settings/tokens/new?scopes=gist&description=MY%20FINANCE%20APP%20sync'
+import { TOKEN_URL, TokenGuide } from './TokenGuide'
 
 const buttonClass =
   'flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60'
@@ -178,6 +175,7 @@ export function SyncCard() {
               <li>{s.step2}</li>
               <li>{s.step3}</li>
             </ol>
+            <TokenGuide />
             <div>
               <label htmlFor="sync-token" className={labelClass}>
                 {s.token}

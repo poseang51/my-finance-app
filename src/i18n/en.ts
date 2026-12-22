@@ -701,6 +701,37 @@ export const en = {
     saved: 'Saved.',
     back: 'Invoices',
   },
+  tokenGuide: {
+    title: 'First time with GitHub? Step-by-step guide',
+    steps: [
+      {
+        title: 'Make a free GitHub account (skip if you have one)',
+        text: 'Use your own email. Each person uses their OWN account, so your data never mixes with anyone else\'s.',
+      },
+      {
+        title: 'Open the token page',
+        text: 'Sign in. GitHub may ask for your password or a code again ("Confirm access"). The name "MY FINANCE APP sync" and the "gist" box are already filled in.',
+      },
+      {
+        title: 'Check the settings',
+        text: 'Expiration: choose "No expiration". Under "Select scopes" only "gist" should be ticked. Do not tick anything else.',
+      },
+      {
+        title: 'Press the green "Generate token" button',
+        text: 'It is at the bottom of the page.',
+      },
+      {
+        title: 'Copy the token',
+        text: 'It starts with ghp_. GitHub shows it ONLY ONCE. If you lose it, just make a new one the same way.',
+      },
+      {
+        title: 'Paste it here and press Continue',
+        text: 'First device: choose a sync password and write it down. Other devices: paste the same token and type the same sync password.',
+      },
+    ],
+    safety:
+      'Never send your token or sync password to anyone (not even friends or "support"). With both, someone could read your records. If a token leaks, delete it on GitHub (Settings → Developer settings → Tokens) and make a new one.',
+  },
   sync: {
     title: 'Sync between your devices',
     subtitle: 'Laptop, iPhone and iPad show the same data',
