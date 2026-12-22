@@ -225,6 +225,7 @@ export type CatalogItem = {
   id: string
   name: string
   description?: string // specs, model, warranty … copied into quotations and invoices
+  image?: string // small product photo (JPEG data URL), '' = none
   currency: Currency
   priceMinor: number
   createdAt: ISODateTime

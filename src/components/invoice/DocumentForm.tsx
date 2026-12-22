@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../utils/errorMessage'
 import { createId } from '../../utils/id'
 import { amountToInput, convertWithRate, formatMoney, parseAmountInput } from '../../utils/money'
 import { SectionCard } from '../common/SectionCard'
+import { ItemThumb } from './ItemThumb'
 
 // The shared form for invoices and quotations.
 // For a quotation, "dueDate" means "valid until".
@@ -532,8 +533,13 @@ function LibraryPicker({ catalog, currency, rate, onPick }: LibraryPickerProps) 
                     onClick={() => onPick(item)}
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-slate-50"
                   >
-                    <Package className="h-4 w-4 shrink-0 text-primary" />
-                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                    <ItemThumb item={item} size="h-12 w-12" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{item.name}</span>
+                      {item.description && (
+                        <span className="block truncate text-xs text-slate-500">{item.description}</span>
+                      )}
+                    </span>
                     <span className="shrink-0 font-semibold tabular-nums">
                       {price === null
                         ? formatMoney(item.priceMinor, item.currency)

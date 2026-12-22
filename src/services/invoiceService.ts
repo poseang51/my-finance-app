@@ -70,6 +70,21 @@ export async function resizeLogo(file: File, maxSize = 256): Promise<string> {
   return canvas.toDataURL('image/png')
 }
 
+// A product photo, made small (JPEG, white background) so backups and sync stay light.
+export async function resizePhoto(file: File, maxSize = 320): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  const context = canvas.getContext('2d')!
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return canvas.toDataURL('image/jpeg', 0.82)
+}
+
 // ---------- customers ----------
 
 export type CustomerInput = Pick<Customer, 'name' | 'phone' | 'email' | 'address'>
@@ -311,14 +326,15 @@ export async function markInvoiceUnpaid(id: string): Promise<void> {
 
 // ---------- items library ----------
 
-export type CatalogItemInput = Pick<CatalogItem, 'name' | 'description' | 'currency' | 'priceMinor'>
+export type CatalogItemInput = Pick<CatalogItem, 'name' | 'description' | 'image' | 'currency' | 'priceMinor'>
 
 function cleanCatalogItem(input: CatalogItemInput): CatalogItemInput {
   const name = input.name.trim()
   if (!name) throw new FinanceError('INVALID_NAME')
   assertWholeNumber(input.priceMinor)
   if (input.priceMinor < 0) throw new FinanceError('INVALID_AMOUNT')
-  return { name, description: input.description?.trim() ?? '', currency: input.currency, priceMinor: input.priceMinor }
+  const image = input.image?.startsWith('data:image/') ? input.image : ''
+  return { name, description: input.description?.trim() ?? '', image, currency: input.currency, priceMinor: input.priceMinor }
 }
 
 export async function createCatalogItem(input: CatalogItemInput): Promise<string> {

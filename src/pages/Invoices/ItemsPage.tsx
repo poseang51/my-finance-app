@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { SalesTabs } from '../../components/invoice/SalesTabs'
-import { Package, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ImagePlus, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ItemThumb } from '../../components/invoice/ItemThumb'
 import { useState, type FormEvent } from 'react'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
@@ -10,6 +11,7 @@ import { useLanguage } from '../../hooks/useLanguage'
 import {
   createCatalogItem,
   deleteCatalogItem,
+  resizePhoto,
   updateCatalogItem,
   type CatalogItemInput,
 } from '../../services/invoiceService'
@@ -44,7 +46,7 @@ export function ItemsPage() {
         <ItemForm
           key={editing}
           title={editing ? it.edit : it.add}
-          initial={editingItem ?? { name: '', description: '', currency: defaultCurrency, priceMinor: 0 }}
+          initial={editingItem ?? { name: '', description: '', image: '', currency: defaultCurrency, priceMinor: 0 }}
           onSave={async (input) => {
             if (editing) await updateCatalogItem(editing, input)
             else await createCatalogItem(input)
@@ -103,9 +105,7 @@ function ItemRow({ item, onEdit }: { item: CatalogItem; onEdit: () => void }) {
   const { t } = useLanguage()
   return (
     <li className="flex items-center gap-3 py-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <Package className="h-5 w-5" />
-      </div>
+      <ItemThumb item={item} size="h-14 w-14" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{item.name}</p>
         {item.description && (
@@ -147,6 +147,17 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
   const it = t.items
   const [name, setName] = useState(initial.name)
   const [description, setDescription] = useState(initial.description ?? '')
+  const [image, setImage] = useState(initial.image ?? '')
+
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return
+    setError('')
+    try {
+      setImage(await resizePhoto(file))
+    } catch (caught) {
+      setError(getErrorMessage(caught, t))
+    }
+  }
   const [currency, setCurrency] = useState<Currency>(initial.currency)
   const [price, setPrice] = useState(initial.priceMinor ? amountToInput(initial.priceMinor, initial.currency) : '')
   const [error, setError] = useState('')
@@ -163,7 +174,7 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
     }
     setBusy(true)
     try {
-      await onSave({ name, description, currency, priceMinor })
+      await onSave({ name, description, image, currency, priceMinor })
     } catch (caught) {
       setError(getErrorMessage(caught, t))
     } finally {
@@ -174,6 +185,45 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
   return (
     <SectionCard title={title}>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <span className={labelClass}>{it.photo}</span>
+          <div className="flex items-center gap-4">
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-slate-300">
+              {image ? (
+                <img src={image} alt={name} className="h-full w-full object-contain" />
+              ) : (
+                <ImagePlus className="h-8 w-8" />
+              )}
+            </div>
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <label className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
+                  {image ? it.changePhoto : it.choosePhoto}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    data-image="item"
+                    className="sr-only"
+                    onChange={(event) => {
+                      void choosePhoto(event.target.files?.[0])
+                      event.target.value = ''
+                    }}
+                  />
+                </label>
+                {image && (
+                  <button
+                    type="button"
+                    onClick={() => setImage('')}
+                    className="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                  >
+                    {it.removePhoto}
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-slate-500">{it.photoHint}</p>
+            </div>
+          </div>
+        </div>
         <div>
           <label htmlFor="item-name" className={labelClass}>
             {it.name}
