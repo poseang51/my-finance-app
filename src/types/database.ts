@@ -176,6 +176,7 @@ export type InvoiceStatus = 'draft' | 'sent' | 'paid' // "overdue" = sent + due 
 export type InvoiceItem = {
   id: string
   description: string
+  details?: string // optional extra lines under the name (model, specs, warranty …)
   quantity: number // e.g. 2 or 1.5 (up to 2 decimals)
   unitPriceMinor: number // price of ONE, in minor units of the invoice currency
 }
@@ -223,6 +224,7 @@ export type Quotation = {
 export type CatalogItem = {
   id: string
   name: string
+  description?: string // specs, model, warranty … copied into quotations and invoices
   currency: Currency
   priceMinor: number
   createdAt: ISODateTime

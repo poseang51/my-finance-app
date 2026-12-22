@@ -154,7 +154,12 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }
           {invoice.items.map((item, index) => (
             <tr key={item.id}>
               <td style={{ ...cell, borderLeft: 'none', textAlign: 'center' }}>{index + 1}</td>
-              <td style={{ ...cell, whiteSpace: 'pre-line' }}>{item.description}</td>
+              <td style={{ ...cell, whiteSpace: 'pre-line' }}>
+                {item.description}
+                {item.details && (
+                  <div style={{ marginTop: 2, fontSize: 11, lineHeight: 1.45, color: MUTED }}>{item.details}</div>
+                )}
+              </td>
               <td style={{ ...cell, textAlign: 'center' }}>{item.quantity}</td>
               <td style={{ ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{money(item.unitPriceMinor)}</td>
               <td style={{ ...cell, textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>

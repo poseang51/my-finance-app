@@ -32,7 +32,9 @@ export function ItemsPage() {
   if (!items || !defaultCurrency) return null
   const editingItem = items.find((item) => item.id === editing)
   const needle = query.trim().toLowerCase()
-  const shown = needle ? items.filter((item) => item.name.toLowerCase().includes(needle)) : items
+  const shown = needle
+    ? items.filter((item) => `${item.name} ${item.description ?? ''}`.toLowerCase().includes(needle))
+    : items
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -42,7 +44,7 @@ export function ItemsPage() {
         <ItemForm
           key={editing}
           title={editing ? it.edit : it.add}
-          initial={editingItem ?? { name: '', currency: defaultCurrency, priceMinor: 0 }}
+          initial={editingItem ?? { name: '', description: '', currency: defaultCurrency, priceMinor: 0 }}
           onSave={async (input) => {
             if (editing) await updateCatalogItem(editing, input)
             else await createCatalogItem(input)
@@ -104,7 +106,12 @@ function ItemRow({ item, onEdit }: { item: CatalogItem; onEdit: () => void }) {
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         <Package className="h-5 w-5" />
       </div>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</p>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{item.name}</p>
+        {item.description && (
+          <p className="line-clamp-2 text-xs whitespace-pre-line text-slate-500">{item.description}</p>
+        )}
+      </div>
       <p className="shrink-0 text-sm font-semibold tabular-nums">{formatMoney(item.priceMinor, item.currency)}</p>
       <button
         type="button"
@@ -139,6 +146,7 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
   const { t } = useLanguage()
   const it = t.items
   const [name, setName] = useState(initial.name)
+  const [description, setDescription] = useState(initial.description ?? '')
   const [currency, setCurrency] = useState<Currency>(initial.currency)
   const [price, setPrice] = useState(initial.priceMinor ? amountToInput(initial.priceMinor, initial.currency) : '')
   const [error, setError] = useState('')
@@ -155,7 +163,7 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
     }
     setBusy(true)
     try {
-      await onSave({ name, currency, priceMinor })
+      await onSave({ name, description, currency, priceMinor })
     } catch (caught) {
       setError(getErrorMessage(caught, t))
     } finally {
@@ -175,6 +183,19 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
             value={name}
             placeholder={it.namePlaceholder}
             onChange={(event) => setName(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="item-description" className={labelClass}>
+            {it.description}
+          </label>
+          <textarea
+            id="item-description"
+            rows={3}
+            value={description}
+            placeholder={it.descriptionPlaceholder}
+            onChange={(event) => setDescription(event.target.value)}
             className={inputClass}
           />
         </div>

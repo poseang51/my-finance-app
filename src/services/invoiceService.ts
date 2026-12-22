@@ -155,7 +155,10 @@ function cleanInvoice(input: InvoiceInput): InvoiceInput {
     if (input.dueDate < input.issueDate) throw new FinanceError('INVALID_DATE')
   }
   const items = input.items
-    .map((item) => ({ ...item, description: item.description.trim() }))
+    .map(({ details, ...item }) => {
+      const extra = details?.trim()
+      return { ...item, description: item.description.trim(), ...(extra ? { details: extra } : {}) }
+    })
     .filter((item) => item.description || item.unitPriceMinor)
   if (items.length === 0) throw new FinanceError('INVOICE_NO_ITEMS')
   for (const item of items) {
@@ -308,14 +311,14 @@ export async function markInvoiceUnpaid(id: string): Promise<void> {
 
 // ---------- items library ----------
 
-export type CatalogItemInput = Pick<CatalogItem, 'name' | 'currency' | 'priceMinor'>
+export type CatalogItemInput = Pick<CatalogItem, 'name' | 'description' | 'currency' | 'priceMinor'>
 
 function cleanCatalogItem(input: CatalogItemInput): CatalogItemInput {
   const name = input.name.trim()
   if (!name) throw new FinanceError('INVALID_NAME')
   assertWholeNumber(input.priceMinor)
   if (input.priceMinor < 0) throw new FinanceError('INVALID_AMOUNT')
-  return { name, currency: input.currency, priceMinor: input.priceMinor }
+  return { name, description: input.description?.trim() ?? '', currency: input.currency, priceMinor: input.priceMinor }
 }
 
 export async function createCatalogItem(input: CatalogItemInput): Promise<string> {

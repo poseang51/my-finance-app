@@ -38,7 +38,9 @@ export type DocumentFormProps = {
   actions?: (run: Run) => ReactNode // buttons next to "Save" (existing documents)
 }
 
-type ItemRow = { id: string; description: string; quantity: string; price: string }
+type ItemRow = { id: string; description: string; details: string; quantity: string; price: string }
+
+const emptyRow = (): ItemRow => ({ id: createId(), description: '', details: '', quantity: '1', price: '' })
 
 const addDays = (iso: string, days: number) => {
   const date = new Date(`${iso}T00:00:00`)
@@ -84,10 +86,11 @@ export function DocumentForm(props: DocumentFormProps) {
       ? initial.items.map((item) => ({
           id: item.id,
           description: item.description,
+          details: item.details ?? '',
           quantity: String(item.quantity),
           price: amountToInput(item.unitPriceMinor, initial.currency),
         }))
-      : [{ id: createId(), description: '', quantity: '1', price: '' }],
+      : [emptyRow()],
   )
   const [discountText, setDiscountText] = useState(
     initial && initial.discountMinor ? amountToInput(initial.discountMinor, initial.currency) : '',
@@ -105,12 +108,16 @@ export function DocumentForm(props: DocumentFormProps) {
   // A price in the other currency is converted only with the exchange rate saved in Settings.
   function addFromLibrary(item: CatalogItem) {
     const priceMinor = libraryPrice(item, currency, rate)
-    const filled = { description: item.name, price: priceMinor ? amountToInput(priceMinor, currency) : '' }
+    const filled = {
+      description: item.name,
+      details: item.description ?? '',
+      price: priceMinor ? amountToInput(priceMinor, currency) : '',
+    }
     setRows((current) => {
       const last = current.at(-1)
       if (last && !last.description.trim() && !last.price.trim())
         return current.map((row) => (row.id === last.id ? { ...row, ...filled } : row))
-      return [...current, { id: createId(), quantity: '1', ...filled }]
+      return [...current, { ...emptyRow(), ...filled }]
     })
     setPicking(false)
   }
@@ -131,7 +138,7 @@ export function DocumentForm(props: DocumentFormProps) {
       const quantity = parseQuantity(row.quantity)
       const unitPriceMinor = parsePrice(row.price, currency)
       if (quantity === null || unitPriceMinor === null) return null
-      items.push({ id: row.id, description: row.description, quantity, unitPriceMinor })
+      items.push({ id: row.id, description: row.description, details: row.details, quantity, unitPriceMinor })
     }
     return items
   }
@@ -327,6 +334,14 @@ export function DocumentForm(props: DocumentFormProps) {
                       onChange={(event) => updateRow(row.id, { description: event.target.value })}
                       className={`${inputClass} col-span-3 sm:col-span-1`}
                     />
+                    <textarea
+                      aria-label={`${iv.detailsPlaceholder} ${index + 1}`}
+                      rows={row.details.includes('\n') ? 3 : 1}
+                      value={row.details}
+                      placeholder={iv.detailsPlaceholder}
+                      onChange={(event) => updateRow(row.id, { details: event.target.value })}
+                      className={`${inputClass} col-span-3 resize-y py-2 text-xs sm:order-last sm:col-span-4`}
+                    />
                     <input
                       aria-label={`${iv.quantity} ${index + 1}`}
                       inputMode="decimal"
@@ -350,7 +365,7 @@ export function DocumentForm(props: DocumentFormProps) {
                       aria-label={iv.removeItem}
                       disabled={rows.length === 1}
                       onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-                      className="row-start-2 col-start-3 flex h-10 w-10 items-center justify-center self-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 sm:row-start-auto sm:col-start-auto"
+                      className="row-start-3 col-start-3 flex h-10 w-10 items-center justify-center self-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 sm:row-start-auto sm:col-start-auto"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -362,7 +377,7 @@ export function DocumentForm(props: DocumentFormProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setRows((current) => [...current, { id: createId(), description: '', quantity: '1', price: '' }])
+                  setRows((current) => [...current, emptyRow()])
                 }
                 className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-primary hover:bg-primary/10"
               >
