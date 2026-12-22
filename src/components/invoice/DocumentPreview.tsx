@@ -10,7 +10,7 @@ import { db } from '../../database/db'
 import { DOC_WIDTH, linePhotos, toolButton } from './invoiceFormat'
 
 type DocumentPreviewProps = {
-  kind: 'invoice' | 'quotation'
+  kind: 'invoice' | 'quotation' | 'receipt'
   doc: DocumentData
   customer: Customer | null
   profile: BusinessProfile

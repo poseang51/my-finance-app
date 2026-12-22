@@ -24,7 +24,7 @@ export function InvoiceViewPage() {
 
   return (
     <DocumentPreview
-      kind="invoice"
+      kind={invoice.quick ? 'receipt' : 'invoice'}
       doc={invoice}
       customer={data.customer}
       profile={data.profile}

@@ -53,7 +53,11 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
     }
   }
 
-  const field = (key: 'name' | 'phone' | 'email' | 'invoicePrefix' | 'quotationPrefix', label: string, hint?: string) => (
+  const field = (
+    key: 'name' | 'phone' | 'email' | 'invoicePrefix' | 'quotationPrefix' | 'receiptPrefix',
+    label: string,
+    hint?: string,
+  ) => (
     <div>
       <label htmlFor={`business-${key}`} className={labelClass}>
         {label}
@@ -128,6 +132,7 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
               {field('email', b.email)}
               {field('invoicePrefix', b.prefix, b.prefixHint)}
               {field('quotationPrefix', b.quotationPrefix, b.quotationPrefixHint)}
+              {field('receiptPrefix', b.receiptPrefix, b.receiptPrefixHint)}
             </div>
             {textArea('address', b.address)}
             <div>

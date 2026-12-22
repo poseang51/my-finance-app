@@ -28,6 +28,7 @@ export function InvoicesPage() {
   const iv = t.invoices
   const [today] = useState(() => toISODate(new Date()))
   const [filter, setFilter] = useState<Filter>('all')
+  const [receipts, setReceipts] = useState(false) // false = invoices, true = quick-sale receipts
   const [query, setQuery] = useState('')
   const data = useLiveQuery(async () => ({
     invoices: await db.invoices.orderBy('issueDate').reverse().toArray(),
@@ -62,6 +63,7 @@ export function InvoicesPage() {
   const digits = needle.replace(/\s/g, '')
   const shown = rows.filter(
     (row) =>
+      Boolean(row.invoice.quick) === receipts &&
       (filter === 'all' || row.status === filter) &&
       (!needle ||
         row.invoice.number.toLowerCase().includes(needle) ||
@@ -130,8 +132,28 @@ export function InvoicesPage() {
                 className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-3 pl-9 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
+            <div className="mb-3 grid max-w-sm grid-cols-2 gap-1 rounded-xl border border-slate-200 p-1">
+              {[false, true].map((value) => (
+                <button
+                  key={String(value)}
+                  type="button"
+                  onClick={() => {
+                    setReceipts(value)
+                    setFilter('all')
+                  }}
+                  className={`rounded-lg py-1.5 text-sm font-semibold transition ${
+                    receipts === value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {(value ? iv.receiptsTab : iv.invoicesTab).replace(
+                    '{n}',
+                    String(rows.filter((row) => Boolean(row.invoice.quick) === value).length),
+                  )}
+                </button>
+              ))}
+            </div>
             <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
-              {FILTERS.map((item) => (
+              {(receipts ? (['all'] as Filter[]) : FILTERS).map((item) => (
                 <button
                   key={item}
                   type="button"

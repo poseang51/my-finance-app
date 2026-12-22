@@ -20,7 +20,7 @@ export type DocumentData = Pick<
 > & { status: string; paidAt?: string | null }
 
 type InvoiceDocumentProps = {
-  kind?: 'invoice' | 'quotation'
+  kind?: 'invoice' | 'quotation' | 'receipt'
   invoice: DocumentData
   customer: Customer | null
   profile: BusinessProfile
@@ -29,6 +29,7 @@ type InvoiceDocumentProps = {
 
 const LABELS = {
   invoice: { title: 'វិក្កយបត្រ / INVOICE', number: 'លេខវិក្កយបត្រ | Invoice No', due: 'ថ្ងៃផុតកំណត់ | Due date' },
+  receipt: { title: 'បង្កាន់ដៃ / RECEIPT', number: 'លេខបង្កាន់ដៃ | Receipt No', due: 'ថ្ងៃបង់ | Paid on' },
   quotation: {
     title: 'សម្រង់តម្លៃ / QUOTATION',
     number: 'លេខសម្រង់តម្លៃ | Quotation No',

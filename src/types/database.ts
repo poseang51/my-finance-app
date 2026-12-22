@@ -253,5 +253,6 @@ export type BusinessProfile = {
   logo: string | null // small image as a data URL
   invoicePrefix: string // "INV-"
   quotationPrefix: string // "QUO-"
+  receiptPrefix?: string // "RCP-" (quick sales)
   showItemPhotos?: boolean // print item photos (from the items library) on quotations and invoices
 }

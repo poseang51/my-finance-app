@@ -37,6 +37,7 @@ export const EMPTY_PROFILE: BusinessProfile = {
   logo: null,
   invoicePrefix: 'INV-',
   quotationPrefix: 'QUO-',
+  receiptPrefix: 'RCP-',
   showItemPhotos: false,
 }
 
@@ -57,6 +58,7 @@ export async function saveBusinessProfile(profile: BusinessProfile): Promise<voi
     paymentTerms: profile.paymentTerms.trim(),
     invoicePrefix: profile.invoicePrefix.trim() || 'INV-',
     quotationPrefix: profile.quotationPrefix.trim() || 'QUO-',
+    receiptPrefix: profile.receiptPrefix?.trim() || 'RCP-',
   })
 }
 
@@ -233,12 +235,18 @@ export async function nextQuotationNumber(): Promise<string> {
   return nextNumber(prefix, (await db.quotations.toArray()).map((quotation) => quotation.number))
 }
 
-export async function createInvoice(input: InvoiceInput): Promise<string> {
+export async function nextReceiptNumber(): Promise<string> {
+  const prefix = (await getBusinessProfile()).receiptPrefix || 'RCP-'
+  return nextNumber(prefix, (await db.invoices.toArray()).map((invoice) => invoice.number))
+}
+
+export async function createInvoice(input: InvoiceInput, quick = false): Promise<string> {
   const clean = cleanInvoice(input)
   const now = new Date().toISOString()
   const invoice: Invoice = {
     id: createId(),
-    number: await nextInvoiceNumber(),
+    number: quick ? await nextReceiptNumber() : await nextInvoiceNumber(),
+    ...(quick ? { quick: true } : {}),
     ...clean,
     status: 'draft',
     paidAt: null,
@@ -377,9 +385,8 @@ export async function createQuickSale(input: QuickSaleInput): Promise<string> {
     discountMinor: input.discountMinor,
     taxPercent: 0,
     note: '',
-  })
+  }, true)
   try {
-    await db.invoices.update(id, { quick: true })
     await markInvoicePaid(id, { accountId: input.accountId, categoryId: input.categoryId, paidDate: input.date })
   } catch (caught) {
     await db.invoices.delete(id) // nothing half-saved
