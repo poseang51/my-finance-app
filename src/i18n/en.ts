@@ -245,7 +245,7 @@ export const en = {
     cancel: 'Cancel',
     howItWorks: 'How it is protected',
     howItWorksText:
-      'Your password is turned into a key with PBKDF2-SHA-256 (600,000 rounds). The data is locked with AES-256-GCM. Everything happens inside this browser; nothing is uploaded.',
+      'Your password is turned into a key with PBKDF2-SHA-256 (600,000 rounds). The data is locked with AES-256-GCM. Locking happens inside this browser. Only the locked file leaves this device (to your Google Drive, if you turn it on), and the password never does.',
   },
   security: {
     title: 'PIN lock',
