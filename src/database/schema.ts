@@ -38,4 +38,11 @@ export const SCHEMA_V3 = {
   sync_state: 'key',
 }
 
-export const CURRENT_SCHEMA_VERSION = 3
+// Version 4 (Dec 2026): invoices for your customers.
+export const SCHEMA_V4 = {
+  ...SCHEMA_V3,
+  customers: 'id, name',
+  invoices: 'id, number, status, customerId, issueDate',
+}
+
+export const CURRENT_SCHEMA_VERSION = 4

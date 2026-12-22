@@ -25,6 +25,10 @@ export function Header() {
     [/^\/savings\/[^/]+$/, t.savings.detailTitle],
     [/^\/categories\/[^/]+\/edit$/, t.categories.editTitle],
     [/^\/accounts\/[^/]+\/edit$/, t.accounts.editTitle],
+    [/^\/invoices\/new$/, t.invoices.newTitle],
+    [/^\/invoices\/customers$/, t.customers.title],
+    [/^\/invoices\/business$/, t.business.title],
+    [/^\/invoices\/[^/]+\/edit$/, t.invoices.editTitle],
   ]
   const title = current
     ? t.nav[current.labelKey]

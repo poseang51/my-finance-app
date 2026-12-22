@@ -32,6 +32,8 @@ export const BACKUP_TABLES = [
   'settings',
   'app_metadata',
   'recurring',
+  'customers',
+  'invoices',
 ] as const
 export type BackupTable = (typeof BACKUP_TABLES)[number]
 
@@ -175,6 +177,9 @@ export async function decryptBackup(file: BackupFile, password: string): Promise
   }
   // Backups made before version 2 have no 'recurring' table: treat it as empty.
   if (payload?.tables && payload.tables.recurring === undefined) payload.tables.recurring = []
+  // Backups made before version 4 have no invoices.
+  if (payload?.tables && payload.tables.customers === undefined) payload.tables.customers = []
+  if (payload?.tables && payload.tables.invoices === undefined) payload.tables.invoices = []
   if (!payload?.tables || BACKUP_TABLES.some((name) => !Array.isArray(payload.tables[name]))) {
     throw new FinanceError('BACKUP_INVALID')
   }

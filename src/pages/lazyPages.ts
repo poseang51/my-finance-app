@@ -31,4 +31,10 @@ export const GoalFormPage = lazy(() => import('./Savings/GoalFormPage').then((m)
 export const GoalDetailPage = lazy(() => import('./Savings/GoalDetailPage').then((m) => ({ default: m.GoalDetailPage })))
 export const ReportsPage = lazy(() => import('./Reports/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 export const BackupPage = lazy(() => import('./Backup/BackupPage').then((m) => ({ default: m.BackupPage })))
+export const InvoicesPage = lazy(() => import('./Invoices/InvoicesPage').then((m) => ({ default: m.InvoicesPage })))
+export const InvoiceFormPage = lazy(() =>
+  import('./Invoices/InvoiceFormPage').then((m) => ({ default: m.InvoiceFormPage })),
+)
+export const CustomersPage = lazy(() => import('./Invoices/CustomersPage').then((m) => ({ default: m.CustomersPage })))
+export const BusinessPage = lazy(() => import('./Invoices/BusinessPage').then((m) => ({ default: m.BusinessPage })))
 export const SettingsPage = lazy(() => import('./Settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))

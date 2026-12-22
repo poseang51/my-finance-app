@@ -159,3 +159,52 @@ export type SyncStateRecord = {
   key: string
   value: unknown
 }
+// ---------- invoices (schema v4) ----------
+
+export type Customer = {
+  id: string
+  name: string
+  phone: string
+  email: string
+  address: string
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+export type InvoiceStatus = 'draft' | 'sent' | 'paid' // "overdue" = sent + due date passed
+
+export type InvoiceItem = {
+  id: string
+  description: string
+  quantity: number // e.g. 2 or 1.5 (up to 2 decimals)
+  unitPriceMinor: number // price of ONE, in minor units of the invoice currency
+}
+
+export type Invoice = {
+  id: string
+  number: string // "INV-0001"
+  customerId: string | null
+  currency: Currency
+  issueDate: ISODate
+  dueDate: ISODate | null
+  items: InvoiceItem[]
+  discountMinor: number // taken off the subtotal, before VAT
+  taxPercent: number // VAT, e.g. 10 for 10%
+  note: string
+  status: InvoiceStatus
+  paidAt: ISODate | null
+  paidTransactionId: string | null // the income transaction made when it was paid
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
+// Your business details, printed on every invoice (saved as the setting "businessProfile").
+export type BusinessProfile = {
+  name: string
+  phone: string
+  email: string
+  address: string
+  paymentInfo: string // e.g. "ABA: 000 123 456 (SOK DARA)"
+  logo: string | null // small image as a data URL
+  invoicePrefix: string // "INV-"
+}

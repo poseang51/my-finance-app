@@ -1,5 +1,5 @@
 import type Dexie from 'dexie'
-import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3 } from './schema'
+import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4 } from './schema'
 
 // All schema versions, oldest first.
 //
@@ -20,4 +20,6 @@ export function applyMigrations(db: Dexie): void {
   db.version(2).stores(SCHEMA_V2)
   // v3 only adds two new, empty tables for sync.
   db.version(3).stores(SCHEMA_V3)
+  // v4 only adds two new, empty tables for invoices.
+  db.version(4).stores(SCHEMA_V4)
 }

@@ -1,4 +1,4 @@
-import type { Account, AccountType, Category, CategoryType, SettingRecord } from '../types/database'
+import type { Account, AccountType, BusinessProfile, Category, CategoryType, SettingRecord } from '../types/database'
 import type { Currency } from '../types/finance'
 import { createId } from '../utils/id'
 import { db } from './db'
@@ -94,6 +94,8 @@ export const DEFAULT_ACCOUNTS: DefaultAccount[] = [
 
 // App settings and their starting values.
 export type AppSettings = {
+  // Your business details for invoices. null = not filled in yet.
+  businessProfile: BusinessProfile | null
   defaultCurrency: Currency
   // Riel per 1 US dollar, used only when YOU type it for a USD <-> KHR transfer.
   // null = not set. The app never converts money by itself.
@@ -114,6 +116,7 @@ export type PinLockRecord = {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  businessProfile: null,
   defaultCurrency: 'USD',
   exchangeRateKhrPerUsd: null,
   pinLock: null,

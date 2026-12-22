@@ -27,6 +27,11 @@ const MESSAGE_KEYS: Record<FinanceErrorCode, keyof Translations['errors']> = {
   PIN_MISMATCH: 'pinMismatch',
   PIN_WRONG: 'pinWrong',
   RECURRING_NOT_FOUND: 'recurringNotFound',
+  CUSTOMER_NOT_FOUND: 'customerNotFound',
+  CUSTOMER_HAS_INVOICES: 'customerHasInvoices',
+  INVOICE_NOT_FOUND: 'invoiceNotFound',
+  INVOICE_NO_ITEMS: 'invoiceNoItems',
+  INVOICE_PAID: 'invoicePaid',
 }
 
 // Turns any error into a message in the current language.

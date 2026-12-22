@@ -33,9 +33,11 @@ const RECORD_TABLES = [
   'savings_goals',
   'savings_contributions',
   'recurring',
+  'customers',
+  'invoices',
 ] as const
 // Only these settings are shared. PIN lock, auto lock and backup reminder stay per device.
-const SYNCED_SETTINGS = ['defaultCurrency', 'exchangeRateKhrPerUsd']
+const SYNCED_SETTINGS = ['defaultCurrency', 'exchangeRateKhrPerUsd', 'businessProfile']
 const ALL_SYNCED_TABLES = [...RECORD_TABLES, 'settings'] as const
 type SyncedTable = (typeof ALL_SYNCED_TABLES)[number]
 
