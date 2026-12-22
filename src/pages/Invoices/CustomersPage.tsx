@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, Pencil, Phone, Plus, Trash2, Users } from 'lucide-react'
+import { SalesTabs } from '../../components/invoice/SalesTabs'
+import { Pencil, Phone, Plus, Trash2, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link as RouterLink } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SectionCard } from '../../components/common/SectionCard'
 import { db } from '../../database/db'
@@ -55,10 +55,7 @@ export function CustomersPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <RouterLink to="/invoices" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-        <ArrowLeft className="h-4 w-4" />
-        {c.back}
-      </RouterLink>
+      <SalesTabs />
 
       {editing !== null && (
         <CustomerForm

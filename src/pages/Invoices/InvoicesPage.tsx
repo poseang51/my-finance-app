@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Building2, ChevronRight, FileText, Package, Plus, Search, Users } from 'lucide-react'
+import { SalesTabs } from '../../components/invoice/SalesTabs'
+import { Building2, ChevronRight, FileText, Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -20,9 +21,6 @@ const STATUS_STYLE: Record<InvoiceDisplayStatus, string> = {
   overdue: 'bg-red-100 text-red-700',
   paid: 'bg-green-100 text-green-800',
 }
-
-const linkButton =
-  'flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary hover:text-primary'
 
 // All invoices, newest first, with what is still waiting for payment.
 export function InvoicesPage() {
@@ -73,21 +71,8 @@ export function InvoicesPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          <RouterLink to="/invoices/customers" className={linkButton}>
-            <Users className="h-4 w-4" />
-            {iv.customers}
-          </RouterLink>
-          <RouterLink to="/invoices/business" className={linkButton}>
-            <Building2 className="h-4 w-4" />
-            {iv.business}
-          </RouterLink>
-          <RouterLink to="/invoices/items" className={linkButton}>
-            <Package className="h-4 w-4" />
-            {t.items.title}
-          </RouterLink>
-        </div>
+      <SalesTabs />
+      <div className="flex justify-end">
         <RouterLink
           to="/invoices/new"
           className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"

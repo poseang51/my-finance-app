@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 import { BottomSheet } from '../common/BottomSheet'
-import { actionItems, mobileMoreItems, mobileTabPaths, navItems, type NavItem } from './navItems'
+import { actionItems, isNavActive, mobileMoreItems, mobileTabPaths, navItems, type NavItem } from './navItems'
 
 type OpenSheet = 'none' | 'add' | 'more'
 
@@ -49,7 +49,7 @@ export function MobileNav() {
 
   function renderSheetItem(item: NavItem) {
     const Icon = item.icon
-    const isActive = pathname === item.path
+    const isActive = isNavActive(item, pathname)
     return (
       <button
         key={item.path}

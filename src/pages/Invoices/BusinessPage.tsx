@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, CircleCheck, ImagePlus, PenLine, QrCode } from 'lucide-react'
+import { SalesTabs } from '../../components/invoice/SalesTabs'
+import { CircleCheck, ImagePlus, PenLine, QrCode } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link as RouterLink } from 'react-router'
 import { SectionCard } from '../../components/common/SectionCard'
 import { SignaturePad } from '../../components/invoice/SignaturePad'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -116,10 +116,7 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <RouterLink to="/invoices" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-        <ArrowLeft className="h-4 w-4" />
-        {b.back}
-      </RouterLink>
+      <SalesTabs />
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <SectionCard title={b.title} subtitle={b.subtitle}>
           <div className="space-y-5">

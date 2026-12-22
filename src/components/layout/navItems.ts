@@ -1,16 +1,15 @@
 import {
   ArrowLeftRight,
-  ClipboardList,
   BanknoteArrowDown,
   BanknoteArrowUp,
   DatabaseBackup,
-  FileText,
   FolderTree,
   LayoutDashboard,
   PiggyBank,
   ReceiptText,
   Repeat,
   Settings,
+  Store,
   Target,
   TrendingUp,
   Wallet,
@@ -23,6 +22,13 @@ export type NavItem = {
   labelKey: keyof Translations['nav'] // which translation to show
   icon: LucideIcon
   phase: number // the development phase in which this page will be built
+  match?: string[] // also active on pages under these paths
+}
+
+// Is this menu item the current page?
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  if (item.match) return item.match.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  return item.path === '/' ? pathname === '/' : pathname === item.path || pathname.startsWith(`${item.path}/`)
 }
 
 // Main pages: shown in the desktop sidebar.
@@ -34,8 +40,8 @@ export const navItems: NavItem[] = [
   { path: '/categories', labelKey: 'categories', icon: FolderTree, phase: 5 },
   { path: '/budgets', labelKey: 'budgets', icon: Target, phase: 6 },
   { path: '/recurring', labelKey: 'recurring', icon: Repeat, phase: 11 },
-  { path: '/quotations', labelKey: 'quotations', icon: ClipboardList, phase: 12 },
-  { path: '/invoices', labelKey: 'invoices', icon: FileText, phase: 12 },
+  // Sales: quotations, invoices, customers, items and business info (tabs inside).
+  { path: '/invoices', labelKey: 'sales', icon: Store, phase: 12, match: ['/invoices', '/quotations'] },
   { path: '/savings', labelKey: 'savings', icon: PiggyBank, phase: 6 },
   { path: '/reports', labelKey: 'reports', icon: TrendingUp, phase: 7 },
   { path: '/backup', labelKey: 'backup', icon: DatabaseBackup, phase: 8 },
@@ -63,5 +69,5 @@ export const allPages: NavItem[] = [
 ]
 
 export function findNavItem(pathname: string): NavItem | undefined {
-  return allPages.find((item) => item.path === pathname)
+  return allPages.find((item) => item.path === pathname && !item.match)
 }
