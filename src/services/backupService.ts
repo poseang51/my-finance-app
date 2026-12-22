@@ -22,6 +22,12 @@ export const BACKUP_FORMAT_VERSION = 1
 export const MIN_PASSWORD_LENGTH = 8
 export const PBKDF2_ITERATIONS = 600_000
 
+// Files made by this app use 600,000 rounds. A file asking for far fewer would be weak,
+// and one asking for billions would freeze the app, so both are refused.
+export function isSafeIterations(value: number): boolean {
+  return Number.isInteger(value) && value >= 100_000 && value <= 10_000_000
+}
+
 export const BACKUP_TABLES = [
   'accounts',
   'categories',
@@ -151,6 +157,7 @@ export function parseBackupFile(text: string): BackupFile {
     f.kdf?.name !== 'PBKDF2' ||
     typeof f.kdf.salt !== 'string' ||
     typeof f.kdf.iterations !== 'number' ||
+    !isSafeIterations(f.kdf.iterations) ||
     f.cipher?.name !== 'AES-GCM' ||
     typeof f.cipher.iv !== 'string'
   ) {

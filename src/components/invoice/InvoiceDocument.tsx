@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { invoiceTotals, lineTotal } from '../../services/invoiceService'
 import type { BusinessProfile, Customer, Invoice } from '../../types/database'
 import { formatMoney } from '../../utils/money'
+import { safeImage } from '../../utils/safeImage'
 import { DOC_WIDTH, formatDocDate } from './invoiceFormat'
 
 // The printed invoice: one A4 page (794 px wide at 96 dpi), always in Khmer | English
@@ -108,7 +109,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile, 
       {/* Business header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 20, paddingBottom: 16, borderBottom: `3px solid ${ACCENT}` }}>
         <div style={{ width: 84, height: 84, flexShrink: 0 }}>
-          {profile.logo && <img src={profile.logo} alt="" style={{ width: 84, height: 84, objectFit: 'contain' }} />}
+          {safeImage(profile.logo) && <img src={safeImage(profile.logo)} alt="" style={{ width: 84, height: 84, objectFit: 'contain' }} />}
         </div>
         <div style={{ flex: 1, textAlign: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 800, color: DARK }}>{profile.name || ' '}</div>
@@ -162,7 +163,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile, 
                 <td style={{ ...cell, padding: 6, textAlign: 'center' }}>
                   {photos[item.id] && (
                     <img
-                      src={photos[item.id]}
+                      src={safeImage(photos[item.id])}
                       alt=""
                       style={{ width: 60, height: 60, objectFit: 'contain', display: 'block', margin: '0 auto' }}
                     />
@@ -250,7 +251,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile, 
         >
           {profile.paymentQr && (
             <img
-              src={profile.paymentQr}
+              src={safeImage(profile.paymentQr)}
               alt=""
               style={{ width: 130, height: 130, objectFit: 'contain', background: '#ffffff', borderRadius: 6, flexShrink: 0 }}
             />
@@ -273,7 +274,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile, 
         ].map((sign) => (
           <div key={sign.en} style={{ flex: 1, textAlign: 'center' }}>
             <div style={{ height: 80, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-              {sign.image && <img src={sign.image} alt="" style={{ maxHeight: 78, maxWidth: 220, objectFit: 'contain' }} />}
+              {safeImage(sign.image) && <img src={safeImage(sign.image)} alt="" style={{ maxHeight: 78, maxWidth: 220, objectFit: 'contain' }} />}
             </div>
             <div style={{ borderTop: `1px solid ${DARK}`, paddingTop: 6 }}>
               <div>{sign.km}</div>

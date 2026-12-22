@@ -16,14 +16,10 @@
     <meta name="theme-color" content="#0F172A" />
     <meta name="description" content="MY FINANCE APP - Personal finance manager (USD + KHR), offline-first" />
     <title>MY FINANCE APP</title>
+    <!-- Never tell other websites which page you came from -->
+    <meta name="referrer" content="no-referrer" />
     <!-- Dark mode before the page is drawn (no white flash). Same rule as src/utils/theme.ts -->
-    <script>
-      try {
-        var theme = localStorage.getItem('myfinance.theme')
-        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
-          document.documentElement.classList.add('dark')
-      } catch (e) {}
-    </script>
+    <script src="./theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

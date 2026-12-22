@@ -1,6 +1,7 @@
 import Dexie, { type Transaction as DexieTransaction } from 'dexie'
 import { db } from '../../database/db'
 import type { SyncTombstone } from '../../types/database'
+import { isSafeIterations } from '../backupService'
 import { createSyncGist, findSyncGist, GistError, readSyncFile, writeSyncFile } from './gistClient'
 import {
   createDeviceKey,
@@ -292,6 +293,7 @@ function parseSyncFile(text: string): SyncFile {
     throw new SyncError('BAD_FILE')
   }
   if (file?.app !== 'my-finance-app' || !file.kdf?.salt || !file.box?.data) throw new SyncError('BAD_FILE')
+  if (!isSafeIterations(file.kdf.iterations)) throw new SyncError('BAD_FILE')
   if (file.format > SYNC_FORMAT) throw new SyncError('TOO_NEW')
   return file
 }

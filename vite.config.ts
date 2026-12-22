@@ -1,7 +1,35 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Content Security Policy: the browser refuses any script, connection or frame that is not
+// listed here. So even if bad text got into your data, it could not load code from elsewhere
+// or send your records to a stranger's server. Added to the built app only (the dev server
+// needs inline scripts for hot reload).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  // GitHub (sync), Google Drive (backup), Google sign-in
+  "connect-src 'self' data: blob: https://api.github.com https://gist.githubusercontent.com https://www.googleapis.com https://accounts.google.com/gsi/",
+  'frame-src https://accounts.google.com/gsi/',
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ')
+
+const securityPolicy: Plugin = {
+  name: 'content-security-policy',
+  apply: 'build',
+  transformIndexHtml(html) {
+    return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`)
+  },
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -26,6 +54,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    securityPolicy,
     // PWA: makes the app installable and lets it open without internet.
     // A "service worker" saves the app files (HTML, JS, CSS, fonts, icons) on the device.
     // Your financial data is NOT in these files: it stays in IndexedDB and is never uploaded.

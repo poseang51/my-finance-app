@@ -27,6 +27,12 @@ openDatabase()
     console.error('Could not open MyFinanceDB:', error)
   })
 
+// Another website could show this app inside an invisible frame and trick you into tapping
+// buttons. The app refuses to run inside a frame.
+if (window.top !== window.self) {
+  throw new Error('MY FINANCE APP must be opened directly, not inside another page.')
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>

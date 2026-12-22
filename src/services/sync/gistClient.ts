@@ -63,9 +63,11 @@ export async function readSyncFile(token: string, gistId: string): Promise<strin
   if (!file) return null
   if (!file.truncated && typeof file.content === 'string') return file.content
   // Big files (over about 1 MB) are not included in the answer: download them.
-  if (!file.raw_url) throw new GistError('GITHUB_ERROR', 'Sync file has no download address')
+  if (!file.raw_url?.startsWith('https://gist.githubusercontent.com/')) {
+    throw new GistError('GITHUB_ERROR', 'Sync file has no GitHub download address')
+  }
   try {
-    const response = await fetch(file.raw_url, { cache: 'no-store' })
+    const response = await fetch(file.raw_url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
     if (!response.ok) throw new GistError('GITHUB_ERROR', `Download failed: ${response.status}`)
     return await response.text()
   } catch (caught) {

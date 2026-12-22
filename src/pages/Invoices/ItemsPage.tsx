@@ -21,6 +21,7 @@ import type { CatalogItem } from '../../types/database'
 import type { Currency } from '../../types/finance'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { amountToInput, formatMoney, parseAmountInput } from '../../utils/money'
+import { safeImage } from '../../utils/safeImage'
 import { inputClass, labelClass } from '../Transactions/TransactionFormPage'
 
 // Items library: products and services you sell, with their usual price.
@@ -261,7 +262,7 @@ function ItemForm({ title, initial, onSave, onCancel }: ItemFormProps) {
           <div className="flex items-center gap-4">
             <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-slate-300">
               {image ? (
-                <img src={image} alt={name} className="h-full w-full object-contain" />
+                <img src={safeImage(image)} alt={name} className="h-full w-full object-contain" />
               ) : (
                 <ImagePlus className="h-8 w-8" />
               )}

@@ -14,6 +14,7 @@ import type {
 import type { Currency } from '../types/finance'
 import { createId } from '../utils/id'
 import { convertWithRate } from '../utils/money'
+import { safeImage } from '../utils/safeImage'
 import { assertISODate, assertWholeNumber, FinanceError } from './errors'
 import { getSetting, setSetting } from './settingsService'
 
@@ -50,6 +51,9 @@ export async function saveBusinessProfile(profile: BusinessProfile): Promise<voi
   if (!name) throw new FinanceError('INVALID_NAME')
   await setSetting('businessProfile', {
     ...profile,
+    logo: safeImage(profile.logo) ?? null,
+    paymentQr: safeImage(profile.paymentQr) ?? null,
+    signature: safeImage(profile.signature) ?? null,
     name,
     phone: profile.phone.trim(),
     email: profile.email.trim(),
@@ -444,7 +448,7 @@ function cleanCatalogItem(input: CatalogItemInput): CatalogItemInput {
     if (count !== undefined && !Number.isFinite(count)) throw new FinanceError('INVALID_AMOUNT')
   }
   if ((input.lowStockAt ?? 0) < 0) throw new FinanceError('INVALID_AMOUNT')
-  const image = input.image?.startsWith('data:image/') ? input.image : ''
+  const image = safeImage(input.image) ?? ''
   return {
     name,
     description: input.description?.trim() ?? '',

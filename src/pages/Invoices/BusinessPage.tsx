@@ -3,6 +3,7 @@ import { SalesTabs } from '../../components/invoice/SalesTabs'
 import { CircleCheck, ImagePlus, PenLine, QrCode } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { SectionCard } from '../../components/common/SectionCard'
+import { safeImage } from '../../utils/safeImage'
 import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { SignaturePad } from '../../components/invoice/SignaturePad'
 import { useLanguage } from '../../hooks/useLanguage'
@@ -92,7 +93,7 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
   const picture = (key: ImageKey, icon: ReactNode, chooseLabel: string, maxSize: number, extra?: ReactNode) => (
     <div className="flex items-center gap-4">
       <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
-        {form[key] ? <img src={form[key]} alt="" className="h-full w-full object-contain" /> : icon}
+        {form[key] ? <img src={safeImage(form[key])} alt="" className="h-full w-full object-contain" /> : icon}
       </div>
       <div className="flex flex-wrap gap-2">
         <label className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary">
