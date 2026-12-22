@@ -904,6 +904,7 @@ export const en = {
     trackingOnly: 'Savings goals only track your progress. They do not move money between your accounts.',
     confirmArchive: 'Archive this goal? You can restore it later.',
     confirmDelete: 'Delete this goal and all its history? This cannot be undone.',
+    confirmDeleteEmpty: 'Delete this goal? Nothing has been saved in it yet.',
     confirmDeleteEntry: 'Delete this entry?',
     open: 'Open',
   },

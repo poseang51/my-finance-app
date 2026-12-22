@@ -21,7 +21,9 @@ export function SavingsPage() {
       db.savings_contributions.toArray(),
     ])
     goals.sort((a, b) => a.createdAt.localeCompare(b.createdAt)) // oldest first
-    return { goals, saved: savedByGoal(contributions) }
+    // Goals with any saved-money entry (even if added and then taken out again).
+    const used = new Set(contributions.map((entry) => entry.goalId))
+    return { goals, saved: savedByGoal(contributions), used }
   })
 
   if (!data) return null
@@ -69,16 +71,31 @@ export function SavingsPage() {
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(t.savings.confirmArchive)) void run(() => setGoalStatus(goal.id, 'archived'))
-            }}
-            className={buttonClass}
-          >
-            <Archive className="h-3.5 w-3.5" />
-            {t.accounts.archive}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(t.savings.confirmArchive)) void run(() => setGoalStatus(goal.id, 'archived'))
+              }}
+              className={buttonClass}
+            >
+              <Archive className="h-3.5 w-3.5" />
+              {t.accounts.archive}
+            </button>
+            {/* Made by mistake and nothing saved yet: delete in one step. */}
+            {!data?.used.has(goal.id) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(t.savings.confirmDeleteEmpty)) void run(() => deleteGoal(goal.id))
+                }}
+                className={`${buttonClass} text-red-600 hover:bg-red-50`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t.accounts.delete}
+              </button>
+            )}
+          </>
         )}
       </GoalCard>
     )
