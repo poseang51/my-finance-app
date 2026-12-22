@@ -39,7 +39,14 @@ export type DocumentFormProps = {
   actions?: (run: Run) => ReactNode // buttons next to "Save" (existing documents)
 }
 
-type ItemRow = { id: string; description: string; details: string; quantity: string; price: string }
+type ItemRow = {
+  id: string
+  description: string
+  details: string
+  quantity: string
+  price: string
+  catalogId?: string // set when the line was picked from the items library
+}
 
 const emptyRow = (): ItemRow => ({ id: createId(), description: '', details: '', quantity: '1', price: '' })
 
@@ -88,6 +95,7 @@ export function DocumentForm(props: DocumentFormProps) {
           id: item.id,
           description: item.description,
           details: item.details ?? '',
+          catalogId: item.catalogId,
           quantity: String(item.quantity),
           price: amountToInput(item.unitPriceMinor, initial.currency),
         }))
@@ -112,6 +120,7 @@ export function DocumentForm(props: DocumentFormProps) {
     const filled = {
       description: item.name,
       details: item.description ?? '',
+      catalogId: item.id,
       price: priceMinor ? amountToInput(priceMinor, currency) : '',
     }
     setRows((current) => {
@@ -139,7 +148,14 @@ export function DocumentForm(props: DocumentFormProps) {
       const quantity = parseQuantity(row.quantity)
       const unitPriceMinor = parsePrice(row.price, currency)
       if (quantity === null || unitPriceMinor === null) return null
-      items.push({ id: row.id, description: row.description, details: row.details, quantity, unitPriceMinor })
+      items.push({
+        id: row.id,
+        description: row.description,
+        details: row.details,
+        ...(row.catalogId ? { catalogId: row.catalogId } : {}),
+        quantity,
+        unitPriceMinor,
+      })
     }
     return items
   }

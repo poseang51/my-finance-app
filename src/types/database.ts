@@ -177,6 +177,7 @@ export type InvoiceItem = {
   id: string
   description: string
   details?: string // optional extra lines under the name (model, specs, warranty …)
+  catalogId?: string // the items-library item this line came from (for its photo)
   quantity: number // e.g. 2 or 1.5 (up to 2 decimals)
   unitPriceMinor: number // price of ONE, in minor units of the invoice currency
 }
@@ -245,4 +246,5 @@ export type BusinessProfile = {
   logo: string | null // small image as a data URL
   invoicePrefix: string // "INV-"
   quotationPrefix: string // "QUO-"
+  showItemPhotos?: boolean // print item photos (from the items library) on quotations and invoices
 }

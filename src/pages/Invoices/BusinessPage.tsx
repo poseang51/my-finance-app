@@ -3,6 +3,7 @@ import { SalesTabs } from '../../components/invoice/SalesTabs'
 import { CircleCheck, ImagePlus, PenLine, QrCode } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { SectionCard } from '../../components/common/SectionCard'
+import { SegmentedControl } from '../../components/common/SegmentedControl'
 import { SignaturePad } from '../../components/invoice/SignaturePad'
 import { useLanguage } from '../../hooks/useLanguage'
 import { getBusinessProfile, resizeLogo, saveBusinessProfile } from '../../services/invoiceService'
@@ -129,6 +130,19 @@ function BusinessForm({ initial }: { initial: BusinessProfile }) {
               {field('quotationPrefix', b.quotationPrefix, b.quotationPrefixHint)}
             </div>
             {textArea('address', b.address)}
+            <div>
+              <span className={labelClass}>{b.itemPhotos}</span>
+              <SegmentedControl
+                ariaLabel={b.itemPhotos}
+                value={form.showItemPhotos ? 'show' : 'hide'}
+                onChange={(value) => update({ showItemPhotos: value === 'show' })}
+                options={[
+                  { value: 'show', label: b.itemPhotosShow },
+                  { value: 'hide', label: b.itemPhotosHide },
+                ]}
+              />
+              <p className="mt-1 text-xs text-slate-500">{b.itemPhotosHint}</p>
+            </div>
           </div>
         </SectionCard>
 

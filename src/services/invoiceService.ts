@@ -36,6 +36,7 @@ export const EMPTY_PROFILE: BusinessProfile = {
   logo: null,
   invoicePrefix: 'INV-',
   quotationPrefix: 'QUO-',
+  showItemPhotos: false,
 }
 
 export async function getBusinessProfile(): Promise<BusinessProfile> {

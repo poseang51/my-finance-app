@@ -1,11 +1,13 @@
 import { ArrowLeft, Printer, Share2 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link as RouterLink } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 import type { BusinessProfile, Customer } from '../../types/database'
 import { InvoiceDocument, type DocumentData } from './InvoiceDocument'
-import { DOC_WIDTH, toolButton } from './invoiceFormat'
+import { db } from '../../database/db'
+import { DOC_WIDTH, linePhotos, toolButton } from './invoiceFormat'
 
 type DocumentPreviewProps = {
   kind: 'invoice' | 'quotation'
@@ -30,6 +32,12 @@ export function DocumentPreview({ kind, doc, customer, profile, backTo, backLabe
   const [docHeight, setDocHeight] = useState(1123)
   const [sharing, setSharing] = useState(false)
   const [message, setMessage] = useState('')
+  // Item photos come from the items library, only when turned on in Business info.
+  const catalog = useLiveQuery(
+    () => (profile.showItemPhotos ? db.catalog_items.toArray() : []),
+    [profile.showItemPhotos],
+  )
+  const photos = useMemo(() => linePhotos(doc.items, catalog ?? []), [doc.items, catalog])
 
   useEffect(() => {
     const box = boxRef.current
@@ -130,7 +138,7 @@ export function DocumentPreview({ kind, doc, customer, profile, backTo, backLabe
           style={{ height: docHeight * scale, width: DOC_WIDTH * scale }}
         >
           <div ref={docRef} id="invoice-doc" style={{ width: DOC_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <InvoiceDocument kind={kind} invoice={doc} customer={customer} profile={profile} />
+            <InvoiceDocument kind={kind} invoice={doc} customer={customer} profile={profile} photos={photos} />
           </div>
         </div>
       </div>
@@ -138,7 +146,7 @@ export function DocumentPreview({ kind, doc, customer, profile, backTo, backLabe
       {/* A full-size copy that only the printer sees. */}
       {createPortal(
         <div id="invoice-print-portal">
-          <InvoiceDocument kind={kind} invoice={doc} customer={customer} profile={profile} />
+          <InvoiceDocument kind={kind} invoice={doc} customer={customer} profile={profile} photos={photos} />
         </div>,
         document.body,
       )}

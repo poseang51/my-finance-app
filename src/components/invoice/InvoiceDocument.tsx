@@ -24,6 +24,7 @@ type InvoiceDocumentProps = {
   invoice: DocumentData
   customer: Customer | null
   profile: BusinessProfile
+  photos?: Record<string, string> // line id -> item photo; a Photo column is shown when any line has one
 }
 
 const LABELS = {
@@ -56,7 +57,8 @@ function InfoRow({ label, value, alignRight = false }: { label: string; value: s
   )
 }
 
-export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }: InvoiceDocumentProps) {
+export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile, photos = {} }: InvoiceDocumentProps) {
+  const withPhotos = invoice.items.some((item) => photos[item.id])
   const labels = LABELS[kind]
   const totals = invoiceTotals(invoice)
   const money = (value: number) => formatMoney(value, invoice.currency)
@@ -144,6 +146,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }
         <thead>
           <tr>
             <th style={{ ...headCell, width: 48, borderLeft: 'none' }}>ល.រ<br />No.</th>
+            {withPhotos && <th style={{ ...headCell, width: 76 }}>រូបភាព<br />Photo</th>}
             <th style={headCell}>ឈ្មោះ និងការពិពណ៌នា<br />Item &amp; Description</th>
             <th style={{ ...headCell, width: 64 }}>ចំនួន<br />Qty</th>
             <th style={{ ...headCell, width: 120 }}>តម្លៃ<br />Unit Price</th>
@@ -154,6 +157,17 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }
           {invoice.items.map((item, index) => (
             <tr key={item.id}>
               <td style={{ ...cell, borderLeft: 'none', textAlign: 'center' }}>{index + 1}</td>
+              {withPhotos && (
+                <td style={{ ...cell, padding: 6, textAlign: 'center' }}>
+                  {photos[item.id] && (
+                    <img
+                      src={photos[item.id]}
+                      alt=""
+                      style={{ width: 60, height: 60, objectFit: 'contain', display: 'block', margin: '0 auto' }}
+                    />
+                  )}
+                </td>
+              )}
               <td style={{ ...cell, whiteSpace: 'pre-line' }}>
                 {item.description}
                 {item.details && (
@@ -170,6 +184,7 @@ export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }
           {Array.from({ length: fillerRows }, (_, index) => (
             <tr key={`filler-${index}`} style={{ height: 34 }}>
               <td style={{ ...cell, borderLeft: 'none' }} />
+              {withPhotos && <td style={cell} />}
               <td style={cell} />
               <td style={cell} />
               <td style={cell} />
