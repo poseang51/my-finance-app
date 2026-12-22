@@ -198,6 +198,27 @@ export type Invoice = {
   updatedAt: ISODateTime
 }
 
+// A price offer you send BEFORE the job. It never changes your balances.
+// When the customer accepts, it is turned into an invoice (invoiceId).
+export type QuotationStatus = 'draft' | 'sent' | 'accepted' | 'declined'
+
+export type Quotation = {
+  id: string
+  number: string // e.g. "QUO-0001"
+  customerId: string | null
+  currency: Currency
+  issueDate: ISODate
+  validUntil: ISODate | null // the price is valid until this day
+  items: InvoiceItem[]
+  discountMinor: number
+  taxPercent: number
+  note: string
+  status: QuotationStatus
+  invoiceId: string | null // the invoice made from this quotation
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
+}
+
 // A product or service you sell, saved once and picked in invoices.
 export type CatalogItem = {
   id: string
@@ -220,4 +241,5 @@ export type BusinessProfile = {
   signature: string | null // seller signature picture (data URL)
   logo: string | null // small image as a data URL
   invoicePrefix: string // "INV-"
+  quotationPrefix: string // "QUO-"
 }

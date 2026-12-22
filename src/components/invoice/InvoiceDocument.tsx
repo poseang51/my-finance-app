@@ -13,10 +13,26 @@ const MUTED = '#475569'
 const LINE = '#cbd5e1'
 const HEAD_BG = '#eff6ff'
 
+// What the page needs. A quotation passes its "valid until" day as dueDate.
+export type DocumentData = Pick<
+  Invoice,
+  'number' | 'currency' | 'issueDate' | 'dueDate' | 'items' | 'discountMinor' | 'taxPercent' | 'note'
+> & { status: string; paidAt?: string | null }
+
 type InvoiceDocumentProps = {
-  invoice: Invoice
+  kind?: 'invoice' | 'quotation'
+  invoice: DocumentData
   customer: Customer | null
   profile: BusinessProfile
+}
+
+const LABELS = {
+  invoice: { title: 'វិក្កយបត្រ / INVOICE', number: 'លេខវិក្កយបត្រ | Invoice No', due: 'ថ្ងៃផុតកំណត់ | Due date' },
+  quotation: {
+    title: 'សម្រង់តម្លៃ / QUOTATION',
+    number: 'លេខសម្រង់តម្លៃ | Quotation No',
+    due: 'មានសុពលភាពដល់ | Valid until',
+  },
 }
 
 const cell: CSSProperties = { borderLeft: `1px solid ${LINE}`, padding: '8px 10px', verticalAlign: 'top' }
@@ -40,7 +56,8 @@ function InfoRow({ label, value, alignRight = false }: { label: string; value: s
   )
 }
 
-export function InvoiceDocument({ invoice, customer, profile }: InvoiceDocumentProps) {
+export function InvoiceDocument({ kind = 'invoice', invoice, customer, profile }: InvoiceDocumentProps) {
+  const labels = LABELS[kind]
   const totals = invoiceTotals(invoice)
   const money = (value: number) => formatMoney(value, invoice.currency)
   const fillerRows = Math.max(0, 6 - invoice.items.length)
@@ -103,7 +120,7 @@ export function InvoiceDocument({ invoice, customer, profile }: InvoiceDocumentP
       </div>
 
       <div style={{ textAlign: 'center', margin: '18px 0 14px', fontSize: 20, fontWeight: 800, color: ACCENT, letterSpacing: 1 }}>
-        វិក្កយបត្រ / INVOICE
+        {labels.title}
       </div>
 
       {/* Customer and invoice details */}
@@ -114,10 +131,10 @@ export function InvoiceDocument({ invoice, customer, profile }: InvoiceDocumentP
           {customer?.address && <InfoRow label="អាសយដ្ឋាន | Address" value={customer.address} />}
         </div>
         <div style={{ flexShrink: 0 }}>
-          <InfoRow label="លេខវិក្កយបត្រ | Invoice No" value={invoice.number} alignRight />
+          <InfoRow label={labels.number} value={invoice.number} alignRight />
           <InfoRow label="កាលបរិច្ឆេទ | Date" value={formatDocDate(invoice.issueDate)} alignRight />
           {invoice.dueDate && (
-            <InfoRow label="ថ្ងៃផុតកំណត់ | Due date" value={formatDocDate(invoice.dueDate)} alignRight />
+            <InfoRow label={labels.due} value={formatDocDate(invoice.dueDate)} alignRight />
           )}
         </div>
       </div>

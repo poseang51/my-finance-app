@@ -1,5 +1,16 @@
 import { db } from '../database/db'
-import type { BusinessProfile, Customer, Invoice, InvoiceItem, InvoiceStatus, ISODate, CatalogItem, Transaction } from '../types/database'
+import type {
+  BusinessProfile,
+  CatalogItem,
+  Customer,
+  Invoice,
+  InvoiceItem,
+  InvoiceStatus,
+  ISODate,
+  Quotation,
+  QuotationStatus,
+  Transaction,
+} from '../types/database'
 import type { Currency } from '../types/finance'
 import { createId } from '../utils/id'
 import { assertISODate, assertWholeNumber, FinanceError } from './errors'
@@ -24,6 +35,7 @@ export const EMPTY_PROFILE: BusinessProfile = {
   signature: null,
   logo: null,
   invoicePrefix: 'INV-',
+  quotationPrefix: 'QUO-',
 }
 
 export async function getBusinessProfile(): Promise<BusinessProfile> {
@@ -42,6 +54,7 @@ export async function saveBusinessProfile(profile: BusinessProfile): Promise<voi
     paymentInfo: profile.paymentInfo.trim(),
     paymentTerms: profile.paymentTerms.trim(),
     invoicePrefix: profile.invoicePrefix.trim() || 'INV-',
+    quotationPrefix: profile.quotationPrefix.trim() || 'QUO-',
   })
 }
 
@@ -80,12 +93,15 @@ export async function updateCustomer(id: string, input: CustomerInput): Promise<
 }
 
 export async function customerHasInvoices(id: string): Promise<boolean> {
-  return (await db.invoices.where('customerId').equals(id).count()) > 0
+  return (
+    (await db.invoices.where('customerId').equals(id).count()) > 0 ||
+    (await db.quotations.where('customerId').equals(id).count()) > 0
+  )
 }
 
-// A customer with invoices cannot be deleted (the invoices need the name).
+// A customer with invoices or quotations cannot be deleted (they need the name).
 export async function deleteCustomer(id: string): Promise<void> {
-  await db.transaction('rw', db.customers, db.invoices, async () => {
+  await db.transaction('rw', db.customers, db.invoices, db.quotations, async () => {
     if (await customerHasInvoices(id)) throw new FinanceError('CUSTOMER_HAS_INVOICES')
     await db.customers.delete(id)
   })
@@ -156,15 +172,24 @@ function cleanInvoice(input: InvoiceInput): InvoiceInput {
 }
 
 // The next number: the highest existing number with this prefix + 1 ("INV-0001", "INV-0002" …).
-export async function nextInvoiceNumber(): Promise<string> {
-  const prefix = (await getBusinessProfile()).invoicePrefix
+function nextNumber(prefix: string, numbers: string[]): string {
   let highest = 0
-  for (const invoice of await db.invoices.toArray()) {
-    if (!invoice.number.startsWith(prefix)) continue
-    const value = Number(invoice.number.slice(prefix.length))
+  for (const number of numbers) {
+    if (!number.startsWith(prefix)) continue
+    const value = Number(number.slice(prefix.length))
     if (Number.isSafeInteger(value) && value > highest) highest = value
   }
   return `${prefix}${String(highest + 1).padStart(4, '0')}`
+}
+
+export async function nextInvoiceNumber(): Promise<string> {
+  const prefix = (await getBusinessProfile()).invoicePrefix
+  return nextNumber(prefix, (await db.invoices.toArray()).map((invoice) => invoice.number))
+}
+
+export async function nextQuotationNumber(): Promise<string> {
+  const prefix = (await getBusinessProfile()).quotationPrefix
+  return nextNumber(prefix, (await db.quotations.toArray()).map((quotation) => quotation.number))
 }
 
 export async function createInvoice(input: InvoiceInput): Promise<string> {
@@ -205,10 +230,14 @@ export async function setInvoiceSent(id: string, sent: boolean): Promise<void> {
 }
 
 export async function deleteInvoice(id: string): Promise<void> {
-  await db.transaction('rw', db.invoices, async () => {
+  await db.transaction('rw', db.invoices, db.quotations, async () => {
     const existing = await db.invoices.get(id)
     if (existing?.status === 'paid') throw new FinanceError('INVOICE_PAID')
     await db.invoices.delete(id)
+    // A quotation made into this invoice can be edited (and converted) again.
+    await db.quotations
+      .filter((quotation) => quotation.invoiceId === id)
+      .modify({ invoiceId: null, status: 'sent', updatedAt: new Date().toISOString() })
   })
 }
 
@@ -303,4 +332,104 @@ export async function updateCatalogItem(id: string, input: CatalogItemInput): Pr
 // Deleting a library item never changes invoices (each invoice keeps its own copy).
 export async function deleteCatalogItem(id: string): Promise<void> {
   await db.catalog_items.delete(id)
+}
+
+// ---------- quotations ----------
+// A quotation uses the same form as an invoice. In QuotationInput "dueDate" means "valid until".
+
+export type QuotationDisplayStatus = QuotationStatus | 'expired'
+
+// "Expired" is not saved: a sent quotation whose "valid until" day has passed.
+export function quotationDisplayStatus(
+  quotation: Pick<Quotation, 'status' | 'validUntil'>,
+  today: ISODate,
+): QuotationDisplayStatus {
+  if (quotation.status === 'sent' && quotation.validUntil && quotation.validUntil < today) return 'expired'
+  return quotation.status
+}
+
+function fromInput(input: InvoiceInput) {
+  const { dueDate, ...rest } = cleanInvoice(input)
+  return { ...rest, validUntil: dueDate }
+}
+
+export async function createQuotation(input: InvoiceInput): Promise<string> {
+  const clean = fromInput(input)
+  const now = new Date().toISOString()
+  const quotation: Quotation = {
+    id: createId(),
+    number: await nextQuotationNumber(),
+    ...clean,
+    status: 'draft',
+    invoiceId: null,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await db.quotations.add(quotation)
+  return quotation.id
+}
+
+async function getOpenQuotation(id: string): Promise<Quotation> {
+  const quotation = await db.quotations.get(id)
+  if (!quotation) throw new FinanceError('QUOTATION_NOT_FOUND')
+  // Once it became an invoice, change the invoice instead.
+  if (quotation.invoiceId) throw new FinanceError('QUOTATION_CONVERTED')
+  return quotation
+}
+
+export async function updateQuotation(id: string, input: InvoiceInput): Promise<void> {
+  const clean = fromInput(input)
+  await db.transaction('rw', db.quotations, async () => {
+    await getOpenQuotation(id)
+    await db.quotations.update(id, { ...clean, updatedAt: new Date().toISOString() })
+  })
+}
+
+export async function setQuotationStatus(id: string, status: QuotationStatus): Promise<void> {
+  await db.transaction('rw', db.quotations, async () => {
+    await getOpenQuotation(id)
+    await db.quotations.update(id, { status, updatedAt: new Date().toISOString() })
+  })
+}
+
+export async function deleteQuotation(id: string): Promise<void> {
+  await db.transaction('rw', db.quotations, async () => {
+    await getOpenQuotation(id)
+    await db.quotations.delete(id)
+  })
+}
+
+// The customer said yes: make an invoice with the same customer, items, discount and VAT.
+// Returns the new invoice id (or the existing one if this was already done).
+export async function convertQuotationToInvoice(id: string, today: ISODate): Promise<string> {
+  return db.transaction('rw', [db.quotations, db.invoices, db.settings], async () => {
+    const quotation = await db.quotations.get(id)
+    if (!quotation) throw new FinanceError('QUOTATION_NOT_FOUND')
+    if (quotation.invoiceId && (await db.invoices.get(quotation.invoiceId))) return quotation.invoiceId
+
+    const due = new Date(`${today}T00:00:00`)
+    due.setDate(due.getDate() + 7)
+    const dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`
+    const now = new Date().toISOString()
+    const invoice: Invoice = {
+      id: createId(),
+      number: await nextInvoiceNumber(),
+      customerId: quotation.customerId,
+      currency: quotation.currency,
+      issueDate: today,
+      dueDate,
+      items: quotation.items.map((item) => ({ ...item, id: createId() })),
+      discountMinor: quotation.discountMinor,
+      taxPercent: quotation.taxPercent,
+      note: quotation.note,
+      status: 'draft',
+      paidAt: null,
+      paidTransactionId: null,
+      createdAt: now,
+      updatedAt: now,
+    }
+    await db.invoices.add(invoice)
+    await db.quotations.update(id, { status: 'accepted', invoiceId: invoice.id, updatedAt: now })
+    return invoice.id
+  })
 }

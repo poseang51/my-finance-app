@@ -31,6 +31,8 @@ export type FinanceErrorCode =
   | 'INVOICE_NO_ITEMS'
   | 'INVOICE_PAID'
   | 'INVOICE_ACCOUNT_CURRENCY'
+  | 'QUOTATION_NOT_FOUND'
+  | 'QUOTATION_CONVERTED'
 
 export class FinanceError extends Error {
   readonly code: FinanceErrorCode

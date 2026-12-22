@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  ClipboardList,
   BanknoteArrowDown,
   BanknoteArrowUp,
   DatabaseBackup,
@@ -33,6 +34,7 @@ export const navItems: NavItem[] = [
   { path: '/categories', labelKey: 'categories', icon: FolderTree, phase: 5 },
   { path: '/budgets', labelKey: 'budgets', icon: Target, phase: 6 },
   { path: '/recurring', labelKey: 'recurring', icon: Repeat, phase: 11 },
+  { path: '/quotations', labelKey: 'quotations', icon: ClipboardList, phase: 12 },
   { path: '/invoices', labelKey: 'invoices', icon: FileText, phase: 12 },
   { path: '/savings', labelKey: 'savings', icon: PiggyBank, phase: 6 },
   { path: '/reports', labelKey: 'reports', icon: TrendingUp, phase: 7 },

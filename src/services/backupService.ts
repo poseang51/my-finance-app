@@ -35,6 +35,7 @@ export const BACKUP_TABLES = [
   'customers',
   'invoices',
   'catalog_items',
+  'quotations',
 ] as const
 export type BackupTable = (typeof BACKUP_TABLES)[number]
 
@@ -183,6 +184,8 @@ export async function decryptBackup(file: BackupFile, password: string): Promise
   if (payload?.tables && payload.tables.invoices === undefined) payload.tables.invoices = []
   // Backups made before version 5 have no items library.
   if (payload?.tables && payload.tables.catalog_items === undefined) payload.tables.catalog_items = []
+  // Backups made before version 6 have no quotations.
+  if (payload?.tables && payload.tables.quotations === undefined) payload.tables.quotations = []
   if (!payload?.tables || BACKUP_TABLES.some((name) => !Array.isArray(payload.tables[name]))) {
     throw new FinanceError('BACKUP_INVALID')
   }

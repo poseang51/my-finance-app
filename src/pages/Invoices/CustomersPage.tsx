@@ -30,6 +30,12 @@ export function CustomersPage() {
     }
     return counts
   })
+  // Customers used by a quotation cannot be deleted either.
+  const quotedCustomers = useLiveQuery(async () => {
+    const ids = new Set<string>()
+    for (const quotation of await db.quotations.toArray()) if (quotation.customerId) ids.add(quotation.customerId)
+    return ids
+  })
   // null = form closed, '' = adding, id = editing
   const [editing, setEditing] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -44,7 +50,7 @@ export function CustomersPage() {
     }
   }
 
-  if (!customers || !invoiceCounts) return null
+  if (!customers || !invoiceCounts || !quotedCustomers) return null
   const editingCustomer = customers.find((customer) => customer.id === editing)
 
   return (
@@ -119,7 +125,7 @@ export function CustomersPage() {
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
-                  {count === 0 && (
+                  {count === 0 && !quotedCustomers.has(customer.id) && (
                     <button
                       type="button"
                       aria-label={c.delete}

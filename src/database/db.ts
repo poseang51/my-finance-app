@@ -7,6 +7,7 @@ import type {
   Category,
   Customer,
   Invoice,
+  Quotation,
   RecurringRule,
   SavingsContribution,
   SavingsGoal,
@@ -34,6 +35,7 @@ export type MyFinanceDB = Dexie & {
   customers: EntityTable<Customer, 'id'>
   invoices: EntityTable<Invoice, 'id'>
   catalog_items: EntityTable<CatalogItem, 'id'>
+  quotations: EntityTable<Quotation, 'id'>
 }
 
 // One shared database object for the whole app.

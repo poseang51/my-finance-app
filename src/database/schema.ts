@@ -51,4 +51,10 @@ export const SCHEMA_V5 = {
   catalog_items: 'id, name',
 }
 
-export const CURRENT_SCHEMA_VERSION = 5
+// Version 6 (Dec 2026): quotations (price offers before an invoice).
+export const SCHEMA_V6 = {
+  ...SCHEMA_V5,
+  quotations: 'id, number, status, customerId, issueDate',
+}
+
+export const CURRENT_SCHEMA_VERSION = 6
