@@ -1,4 +1,4 @@
-import { Building2, ClipboardList, FileText, Package, Users, type LucideIcon } from 'lucide-react'
+import { BarChart3, Building2,ClipboardList, FileText, Package, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useLanguage } from '../../hooks/useLanguage'
 
@@ -8,6 +8,7 @@ export function SalesTabs() {
   const tabs: { to: string; label: string; icon: LucideIcon }[] = [
     { to: '/quotations', label: t.quotations.title, icon: ClipboardList },
     { to: '/invoices', label: t.invoices.title, icon: FileText },
+    { to: '/invoices/report', label: t.salesReport.tab, icon: BarChart3 },
     { to: '/invoices/customers', label: t.customers.title, icon: Users },
     { to: '/invoices/items', label: t.items.title, icon: Package },
     { to: '/invoices/business', label: t.business.title, icon: Building2 },

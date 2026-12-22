@@ -48,6 +48,9 @@ export const QuotationFormPage = lazy(() =>
 export const QuotationViewPage = lazy(() =>
   import('./Quotations/QuotationViewPage').then((m) => ({ default: m.QuotationViewPage })),
 )
-export const ItemsPage = lazy(() => import('./Invoices/ItemsPage').then((m) => ({ default: m.ItemsPage })))
+export const SalesReportPage = lazy(() =>
+  import('./Invoices/SalesReportPage').then((m) => ({ default: m.SalesReportPage })),
+)
+export const ItemsPage =lazy(() => import('./Invoices/ItemsPage').then((m) => ({ default: m.ItemsPage })))
 export const BusinessPage = lazy(() => import('./Invoices/BusinessPage').then((m) => ({ default: m.BusinessPage })))
 export const SettingsPage = lazy(() => import('./Settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
