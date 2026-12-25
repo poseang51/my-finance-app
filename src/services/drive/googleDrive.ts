@@ -4,7 +4,11 @@
 // never your other files in Google Drive.
 //
 // Sign-in uses Google's own window (Google Identity Services). The app receives a
-// short "access token" (valid about 1 hour). It is kept only in memory, never saved.
+// short "access token" (valid about 1 hour, and only for the app's own backup files).
+// It is kept in this tab's session storage, so reopening the page within the hour needs
+// no new sign-in; it is gone when the tab or app is closed. The app also remembers WHICH
+// Google account you used (only the email address, on this device), so next time Google
+// picks that account by itself instead of asking you to choose.
 
 // Your Google Client ID (public, not a secret). Set it in Google Cloud Console > Clients.
 // It only works from the addresses allowed in Google Cloud (github.io and localhost:5173).
@@ -35,6 +39,7 @@ type GoogleOAuth = {
   initTokenClient: (config: {
     client_id: string
     scope: string
+    login_hint?: string
     callback: (response: TokenResponse) => void
     error_callback?: (error: { type?: string }) => void
   }) => TokenClient
@@ -67,15 +72,54 @@ export function loadGoogleSignIn(): Promise<void> {
   return scriptLoading
 }
 
-let token: { value: string; expiresAt: number } | null = null
+const TOKEN_KEY = 'myfinance.driveToken' // sessionStorage: this tab only
+const ACCOUNT_KEY = 'myfinance.driveAccount' // localStorage: the email address of the account used
+
+type Token = { value: string; expiresAt: number }
+
+function loadToken(): Token | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(TOKEN_KEY) ?? 'null') as Token | null
+    return saved && typeof saved.value === 'string' && saved.expiresAt > Date.now() ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function saveToken(value: Token | null) {
+  token = value
+  try {
+    if (value) sessionStorage.setItem(TOKEN_KEY, JSON.stringify(value))
+    else sessionStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // Private mode etc.: it still works, the token just stays in memory.
+  }
+}
+
+let token: Token | null = loadToken()
+
+export function getDriveAccount(): string | null {
+  return localStorage.getItem(ACCOUNT_KEY)
+}
+
+// Ask Google which account this is (allowed by the drive.file permission), to remember it.
+async function rememberAccount(): Promise<void> {
+  try {
+    const response = await call(`${API}/about?fields=user(emailAddress)`)
+    const about = (await response.json()) as { user?: { emailAddress?: string } }
+    if (about.user?.emailAddress) localStorage.setItem(ACCOUNT_KEY, about.user.emailAddress)
+  } catch {
+    // Not important: next time Google just asks to choose the account again.
+  }
+}
 
 export function hasDriveAccess(): boolean {
   return token !== null && token.expiresAt > Date.now() + 60_000
 }
 
 // Must be called from a tap/click (browsers block pop-up windows otherwise).
-// The first time Google asks you to choose the account and allow access; later it
-// usually just flashes for a moment.
+// The first time Google asks you to choose the account and allow access. After that it
+// uses the remembered account, so the window only flashes for a moment and closes itself.
 export async function signInToDrive(): Promise<void> {
   if (!GOOGLE_CLIENT_ID) throw new DriveError('NO_CLIENT_ID')
   if (hasDriveAccess()) return
@@ -86,22 +130,26 @@ export async function signInToDrive(): Promise<void> {
     const client = oauth.initTokenClient({
       client_id: GOOGLE_CLIENT_ID,
       scope: SCOPE,
+      login_hint: getDriveAccount() ?? undefined,
       callback: (response) => {
         if (response.error || !response.access_token) {
           reject(new DriveError('SIGN_IN_CANCELLED'))
           return
         }
-        token = { value: response.access_token, expiresAt: Date.now() + (response.expires_in ?? 3600) * 1000 }
+        saveToken({ value: response.access_token, expiresAt: Date.now() + (response.expires_in ?? 3600) * 1000 })
         resolve()
       },
       error_callback: () => reject(new DriveError('SIGN_IN_CANCELLED')),
     })
     client.requestAccessToken({ prompt: '' })
   })
+  if (!getDriveAccount()) await rememberAccount()
 }
 
+// Forget the access and the remembered account (when Google Drive backup is turned off).
 export function forgetDriveAccess(): void {
-  token = null
+  saveToken(null)
+  localStorage.removeItem(ACCOUNT_KEY)
 }
 
 // ---------- Drive API ----------
@@ -119,7 +167,7 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
     throw new DriveError('OFFLINE')
   }
   if (response.status === 401) {
-    token = null
+    saveToken(null)
     throw new DriveError('SIGN_IN_NEEDED')
   }
   if (response.status === 403) {

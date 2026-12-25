@@ -13,6 +13,7 @@ import { FinanceError } from '../errors'
 import {
   DriveError,
   ensureBackupFolder,
+  forgetDriveAccess,
   hasDriveAccess,
   listFiles,
   signInToDrive,
@@ -89,6 +90,7 @@ export async function enableDriveBackup(password: string, confirm: string): Prom
 export async function disableDriveBackup(): Promise<void> {
   await db.sync_state.delete('driveBackup')
   await db.sync_state.delete('lastDriveBackupAt')
+  forgetDriveAccess()
   setStatus({ configured: false, running: false, lastAt: null, error: null })
 }
 
