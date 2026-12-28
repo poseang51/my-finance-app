@@ -238,6 +238,12 @@ export const en = {
     },
     replaceWarning:
       'Restoring will DELETE all data now on this device and replace it with this backup. Make a new backup first if you may need your current data.',
+    missingTitle: 'Bring back only what is missing',
+    missingHint:
+      'For something deleted by mistake. Only records that are in the backup but no longer on this device are added. Nothing you have now is changed or removed.',
+    missingNone: 'Nothing is missing: everything in this backup is still on this device.',
+    missingButton: 'Add back the selected items',
+    missingAdded: 'Done: {count} item(s) were added back. Everything else stayed as it was.',
     restoreButton: 'Replace my data with this backup',
     restoreConfirm: 'Delete all current data on this device and restore this backup? This cannot be undone.',
     restoring: 'Restoring…',

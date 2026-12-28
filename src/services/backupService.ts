@@ -240,6 +240,39 @@ export function countRecords(payload: BackupPayload): Record<BackupTable, number
 
 // Replace ALL data on this device with the data from the backup.
 // It runs in one database transaction: if anything fails, nothing is changed.
+// ---------- add back only what is missing ----------
+// For something deleted by mistake: take from the backup only the records that are no
+// longer on this device. Nothing on this device is changed or removed.
+export const MERGE_TABLES = BACKUP_TABLES.filter((name) => name !== 'settings' && name !== 'app_metadata')
+export type MergeTable = (typeof MERGE_TABLES)[number]
+type Row = { id: string; number?: string; name?: string; description?: string; note?: string }
+
+export async function findMissing(payload: BackupPayload): Promise<Record<MergeTable, Row[]>> {
+  const missing = {} as Record<MergeTable, Row[]>
+  for (const name of MERGE_TABLES) {
+    const rows = payload.tables[name] as unknown as Row[]
+    const here = new Set((await db.table(name).toCollection().primaryKeys()).map(String))
+    missing[name] = rows.filter((row) => !here.has(String(row.id)))
+  }
+  return missing
+}
+
+export async function addMissing(payload: BackupPayload, tables: MergeTable[]): Promise<number> {
+  const missing = await findMissing(payload)
+  let added = 0
+  await db.transaction('rw', [...tables.map((name) => db.table(name)), db.sync_deleted], async () => {
+    for (const name of tables) {
+      const rows = missing[name]
+      if (rows.length === 0) continue
+      await db.table(name).bulkAdd(rows)
+      // Forget that they were deleted, so sync does not delete them again.
+      await db.sync_deleted.bulkDelete(rows.map((row) => `${name}:${row.id}`))
+      added += rows.length
+    }
+  })
+  return added
+}
+
 export async function restoreFromPayload(payload: BackupPayload): Promise<void> {
   await db.transaction('rw', BACKUP_TABLES.map((name) => db.table(name)), async () => {
     for (const name of BACKUP_TABLES) {

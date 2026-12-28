@@ -1,9 +1,12 @@
-import { CircleCheck, FileUp, RotateCcw, TriangleAlert } from 'lucide-react'
+import { CircleCheck, FileUp, ListPlus, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
+  addMissing,
   BACKUP_TABLES,
   countRecords,
+  findMissing,
+  type MergeTable,
   decryptBackup,
   parseBackupFile,
   restoreFromPayload,
@@ -31,12 +34,17 @@ export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardP
   const [busy, setBusy] = useState<'checking' | 'restoring' | null>(null)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [missing, setMissing] = useState<Awaited<ReturnType<typeof findMissing>> | null>(null)
+  const [picked, setPicked] = useState<MergeTable[]>([])
+  const [addedCount, setAddedCount] = useState<number | null>(null)
 
   function reset() {
     setFile(null)
     setPassword('')
     setPayload(null)
     setError('')
+    setPicked([])
+    setMissing(null)
     if (fileInput.current) fileInput.current.value = ''
   }
 
@@ -45,10 +53,15 @@ export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardP
     if (!file) return
     setError('')
     setDone(false)
+    setAddedCount(null)
     setBusy('checking')
     try {
       const backup = parseBackupFile(await file.text())
-      setPayload(await decryptBackup(backup, password))
+      const opened = await decryptBackup(backup, password)
+      // What is in the backup but no longer on this device (for example deleted by mistake).
+      setMissing(await findMissing(opened))
+      setPicked([])
+      setPayload(opened)
       setPassword('') // the password is not needed any more
     } catch (err) {
       setError(getErrorMessage(err, t))
@@ -72,7 +85,25 @@ export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardP
     }
   }
 
+  async function handleAddMissing() {
+    if (!payload || picked.length === 0) return
+    setError('')
+    setBusy('restoring')
+    try {
+      setAddedCount(await addMissing(payload, picked))
+      reset()
+    } catch (err) {
+      setError(getErrorMessage(err, t))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const counts = payload ? countRecords(payload) : null
+  const missingTables = missing ? (Object.keys(missing) as MergeTable[]).filter((name) => missing[name].length > 0) : []
+  // A short name for each missing record, e.g. "QUO-0003" or "HDMI cable".
+  const label = (row: { number?: string; name?: string; description?: string; note?: string }) =>
+    row.number ?? row.name ?? row.description ?? row.note ?? ''
 
   return (
     <SectionCard title={t.backup.restoreTitle} subtitle={t.backup.restoreSubtitle}>
@@ -125,6 +156,12 @@ export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardP
               {t.backup.restored}
             </p>
           )}
+          {addedCount !== null && (
+            <p role="status" className="flex gap-2 rounded-xl bg-green-50 p-3 text-sm text-green-800">
+              <CircleCheck className="h-5 w-5 shrink-0" />
+              {t.backup.missingAdded.replace('{count}', String(addedCount))}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -150,6 +187,54 @@ export function RestoreCard({ formatDateTime, initialFile = null }: RestoreCardP
                 </div>
               ))}
             </dl>
+          </div>
+
+          {/* Safer choice: bring back only what was deleted, keep everything else. */}
+          <div className="rounded-xl border border-green-200 bg-green-50/60 p-4">
+            <p className="text-sm font-semibold text-green-900">{t.backup.missingTitle}</p>
+            <p className="mt-1 text-xs text-green-900/80">{t.backup.missingHint}</p>
+            {missing && missingTables.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-600">{t.backup.missingNone}</p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {missingTables.map((name) => {
+                  const rows = missing?.[name] ?? []
+                  const names = rows.map(label).filter(Boolean)
+                  return (
+                    <label key={name} className="flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={picked.includes(name)}
+                        onChange={(event) =>
+                          setPicked((list) => (event.target.checked ? [...list, name] : list.filter((x) => x !== name)))
+                        }
+                        className="mt-0.5 h-4 w-4 accent-green-600"
+                      />
+                      <span className="min-w-0">
+                        <span className="font-medium">
+                          {t.backup.tableNames[name]} ({rows.length})
+                        </span>
+                        {names.length > 0 && (
+                          <span className="block truncate text-xs text-slate-500">
+                            {names.slice(0, 6).join(', ')}
+                            {names.length > 6 ? ' …' : ''}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  )
+                })}
+                <button
+                  type="button"
+                  onClick={handleAddMissing}
+                  disabled={picked.length === 0 || busy !== null}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50 sm:w-auto"
+                >
+                  <ListPlus className="h-4 w-4" />
+                  {t.backup.missingButton}
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
